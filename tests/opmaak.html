@@ -143,14 +143,15 @@
     return bs([{ label: 'A', total: 500, paid: 500 }, { label: 'B', total: null, paid: 0 }]).indexOf('Volledig betaald') > -1;
   });
 
-  // --- Verblijfkaart (StayCard): leeg is "?", false is "nee" ---
-  test('Verblijf: onbekende kenmerken zijn ?', true, function () {
-    var t = tekst('StayCard', { name: 'Hotel', place: 'Dorp' });
-    return ['Ontbijt ?', 'Zwembad ?', 'Beoordeling ?', 'Kamers ?', '€ ?'].every(function (s) { return t.indexOf(s) > -1; });
+  // --- Verblijfkaart (eigen VerblijfKaart, 2026-12-08): aanwezig = woord, afwezig = doorgestreept, leeg = "?" ---
+  test('kenmerkTekst: true = woord, false = woord doorgestreept, leeg = "woord ?"',
+    [{ tekst: 'Ontbijt', uit: false, onbekend: false }, { tekst: 'Zwembad', uit: true, onbekend: false }, { tekst: 'Ontbijt ?', uit: false, onbekend: true }, { tekst: 'Ontbijt ?', uit: false, onbekend: true }], function () {
+    return [O.kenmerkTekst('Ontbijt', true), O.kenmerkTekst('Zwembad', false), O.kenmerkTekst('Ontbijt', null), O.kenmerkTekst('Ontbijt')];
   });
-  test('Verblijf: false is nee, true is ja', true, function () {
-    var t = tekst('StayCard', { name: 'Hotel', place: 'Dorp', breakfast: false, pool: true, rooms: 1, price: 90 });
-    return ['Ontbijt nee', 'Zwembad ja', '1 kamer', '€ 90'].every(function (s) { return t.indexOf(s) > -1; });
+  test('kamersTekst: indeling gaat voor, anders aantal, onbekend null', ['Gezinskamer', 'eigen tekst', '1 kamer', '2 kamers', null, null], function () {
+    var lijst = { gezinskamer: 'Gezinskamer' };
+    return [O.kamersTekst({ kamerindeling: 'gezinskamer', kamers: 2 }, lijst), O.kamersTekst({ kamerindeling: 'anders', kamerindeling_toelichting: 'eigen tekst' }, lijst),
+      O.kamersTekst({ kamers: 1 }, lijst), O.kamersTekst({ kamers: '2' }, lijst), O.kamersTekst({}, lijst), O.kamersTekst({ kamerindeling: 'anders' }, lijst)];
   });
 
   // --- Rit, verblijf en excursie uit vaste velden (tijden zoals Postgres ze geeft: "22:10:00") ---
@@ -727,6 +728,11 @@
   test('infoVan: tiener ziet alleen de tekst', { alineas: ['Een.'], feiten: [], link: undefined }, function () {
     return O.infoVan({ info_tekst: 'Een.', info_duur: '1 uur', link: 'https://a.nl/' }, 'tiener');
   });
+  // Startpunt (2026-12-08): activiteiten.ophaalpunt ook in het info-venster, voor iedereen (waar gaan we heen).
+  test('infoVan: startpunt (ophaalpunt) voor ouder en tiener; alleen een startpunt is genoeg voor de pop-up',
+    [{ alineas: ['Een.'], feiten: [], link: undefined, startpunt: 'Poncebos' }, { alineas: [], feiten: [], link: undefined, startpunt: 'Poncebos' }, null], function () {
+    return [O.infoVan({ info_tekst: 'Een.', ophaalpunt: ' Poncebos ' }, 'volwassene'), O.infoVan({ ophaalpunt: 'Poncebos' }, 'tiener'), O.infoVan({ ophaalpunt: '  ' }, 'tiener')];
+  });
   test('infoVan: tiener zonder tekst → null (geen lege pop-up)', null, function () {
     return O.infoVan({ info_duur: '1 uur', info_kosten: '€ 5', link: 'https://a.nl/' }, 'tiener');
   });
@@ -978,6 +984,13 @@
 
   var plekkenDV = [{ id: 's1' }, { id: 's2' }, { id: 's3' }];
   // startRegel (2026-11-26): één regel onder de titel in plaats van datum/nachten/dagen/plekken op vier plekken.
+  // Opening (2026-12-08): de periode tussen kicker en titel, de rest eronder.
+  test('reisPeriode: "13 juli – 5 augustus"; zonder begin null', ['10 mei – 20 mei', '10 mei – ?', null, null], function () {
+    return [O.reisPeriode({ start_datum: '2030-05-10', eind_datum: '2030-05-20' }), O.reisPeriode({ start_datum: '2030-05-10' }), O.reisPeriode({}), O.reisPeriode(null)];
+  });
+  test('startRegel zonder periode: dagen · nachten · plekken', ['11 dagen · 10 nachten · 3 plekken', '? nachten'], function () {
+    return [O.startRegel({ start_datum: '2030-05-10', eind_datum: '2030-05-20', nachten: 10 }, plekkenDV, true), O.startRegel({}, [], true)];
+  });
   test('startRegel: periode · dagen · nachten · plekken', '10 mei – 20 mei · 11 dagen · 10 nachten · 3 plekken', function () {
     return O.startRegel({ start_datum: '2030-05-10', eind_datum: '2030-05-20', nachten: 10 }, plekkenDV);
   });

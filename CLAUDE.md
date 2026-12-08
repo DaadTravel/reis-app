@@ -310,7 +310,18 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
   8 plekken", het label met `O.reisSamenvatting` en "Waar we naar uitkijken" (`reizen.highlights` blijft in de database maar
   wordt niet getoond). Overzicht = alleen de hoofdstukken; Route begint met een plekkenlijst die ook de keuze is (component `PlekKeuze`, "dienstregeling", vervangt tijdlijn en tabrij; besluit 2026-11-26) en een plakbalk "N. Plek ‹ ›" (`nv-plekbalk`). De
   menuknop is een hamburger (alleen icoon, `aria-label` "Onderdelen"). Onderdelen wisselen automatisch om en om papier/zand
-  (`main > .nv-blok:nth-child(odd of …)`, Vandaag telt niet mee; `--blok-bg` voor plakkende tabs en de bannerrand). **Besluiten gebruiker op de proef (2026-11-24):** menu = smalle plakbalk (← · huidig
+  (`main > .nv-blok:nth-child(odd of …)`, Vandaag telt niet mee; `--blok-bg` voor plakkende tabs en de bannerrand). **Verbeterronde (besluit gebruiker 2026-12-08):**
+  de periode (`O.reisPeriode`, "13 juli – 5 augustus") staat tussen kicker en titel, de regel eronder zonder periode
+  (`O.startRegel(r, stops, true)`); de rit in de hoofdstukken is een label op de stippellijn (`nv-hst__ritlabel`); "Lees het
+  dagverhaal" is een gevulde knop, "Bekijk in Route" een omlijnde; in beide plakbalken (`nv-plekplak`, `nv-plekbalk`) een
+  wisselknop **Dagen | Route** (`Wissel`) naar dezelfde plek in het andere onderdeel. Verblijfkaart in Slapen is eigen
+  (`VerblijfKaart`, vormgeving van `G.StayCard`): kenmerk aanwezig = alleen het woord ("Ontbijt"), afwezig = doorgestreept,
+  onbekend = "Ontbijt ?"; kamers vóór de beoordeling; de naam linkt naar de site waar geboekt is (`verblijven.link`).
+  Praktische gegevens (`Contact`) staan als vaste velden met label (Geboekt via, Boekingscode, Adres, Telefoon, E-mail,
+  Website met domeinnaam), daarna de notitie; een notitie met " · " wordt een lijstje. Het verlanglijstje in Doen is
+  standaard ingeklapt ("Toon het verlanglijstje (N)"; "Wat we deden" na de reis blijft open). Het info-venster toont
+  `activiteiten.ophaalpunt` als "Startpunt: …" (Google Maps) onder Duur/Kosten/Let op, voor iedereen (`O.infoVan` →
+  `startpunt`). **Besluiten gebruiker op de proef (2026-11-24):** menu = smalle plakbalk (← · huidig
   onderdeel · knop "Onderdelen") die een raster van 3 kolommen openklapt (geen raster dat blijft plakken:
   kost op een telefoon te veel ruimte); een 7e knop (Vandaag of Verslag) gewoon links op een nieuwe rij;
   knop **Dag voor dag alleen bij een reis met dagverhalen** (reizen zonder houden 5 knoppen, geen dubbele
@@ -512,7 +523,7 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
   `info_tekst` (alinea's gescheiden door een lege regel), voor **ouders ook**
   `info_duur`, `info_kosten`, `info_let_op` en de link (`activiteiten.link`,
   "Meer informatie"), en onderaan het hartje met de gevers. **Tieners zien
-  alleen foto en tekst**; is er voor jou niets, dan geen knop. De naam van
+  foto, tekst en het startpunt** (ophaalpunt, sinds 2026-12-08); is er voor jou niets, dan geen knop. De naam van
   een idee is geen link meer. Foto (`activiteiten.foto_id`) later en alleen
   voor ideeën met hartjes, via de foto-regels hieronder. Sluiten met ×, Esc
   of naast het blad: het venster gaat uit de boom (niet wachten op het
@@ -805,9 +816,14 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
 
 - De foto's uit de claude.ai-versie waren verzonnen (ook de credits) —
   niets daarvan overnemen.
-- Bron: Wikimedia Commons (of eigen foto's). Fotograaf en licentie komen
-  uit de Commons-metadata, nooit zelf invullen. Credit-vorm:
-  "Foto: naam / Wikimedia Commons, CC BY-SA 4.0".
+- **Alleen bronnen die hergebruik toestaan** (besluit gebruiker 2026-12-08):
+  Wikimedia Commons, Unsplash, Pexels, Pixabay, of eigen foto's. Per foto
+  bron-URL (`fotos.bron_url`), maker en licentie vastleggen. Geen foto's
+  van blogs, hotelsites of zoekmachines zonder expliciete toestemming.
+  Maker en licentie komen uit de bronpagina (bij Commons de metadata),
+  nooit zelf invullen. Credit-vorm: "Foto: naam / Wikimedia Commons,
+  CC BY-SA 4.0"; bij Unsplash/Pexels/Pixabay "Foto: naam / Unsplash"
+  (eigen licentie, geen CC: dus geen licentielink).
 - Per plek het hoofddoel of herkenbaarste beeld; verblijven krijgen een
   sfeerfoto van de plaats met `is_sfeerbeeld = true`.
 - **Credit met links (CC-eis):** de credit bij een foto linkt naar de

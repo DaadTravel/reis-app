@@ -821,7 +821,11 @@
     var feiten = kind ? [] : [['Duur', a.info_duur], ['Kosten', a.info_kosten], ['Let op', a.info_let_op]]
       .map(function (f) { return [f[0], vol(f[1])]; }).filter(function (f) { return f[1]; });
     var link = kind ? undefined : veiligeLink(a.link);
-    return alineas.length || feiten.length || link || a.foto_id ? { alineas: alineas, feiten: feiten, link: link } : null;
+    // Startpunt (activiteiten.ophaalpunt) voor iedereen: waar we heen gaan (besluit gebruiker 2026-12-08).
+    var start = vol(a.ophaalpunt) || undefined;
+    var uit = { alineas: alineas, feiten: feiten, link: link };
+    if (start) uit.startpunt = start;
+    return alineas.length || feiten.length || link || start || a.foto_id ? uit : null;
   }
   // Licentielink bij een fotocredit; geen herkenbare CC-licentie → geen link.
   function licentieUrl(lic) {
@@ -921,10 +925,29 @@
 
   // Eén regel onder de reistitel (besluit gebruiker 2026-11-26): "13 juli – 5 augustus · 24 dagen · 23 nachten · 8 plekken".
   // Vervangt datum, nachten, dagen en plekken die eerst op vier plekken stonden. Onbekend = "Data ?" / "? nachten".
-  function startRegel(reis, stops) {
+  // Verblijfkenmerk (besluit gebruiker 2026-12-08): aanwezig = het woord, afwezig = doorgestreept (uit), onbekend = "woord ?".
+  function kenmerkTekst(woord, waarde) {
+    var onbekend = waarde == null;
+    return { tekst: onbekend ? woord + ' ?' : woord, uit: waarde === false, onbekend: onbekend };
+  }
+  // Kamers: de indeling (lijst = labels per kamerindeling) gaat voor, anders het aantal; onbekend null.
+  function kamersTekst(v, lijst) {
+    var x = v && typeof v === 'object' ? v : {};
+    var indeling = x.kamerindeling === 'anders' ? (String(x.kamerindeling_toelichting || '').trim() || null) : (lijst || {})[x.kamerindeling];
+    if (indeling) return indeling;
+    var n = getal(x.kamers, true);
+    return n != null ? n + (n === 1 ? ' kamer' : ' kamers') : null;
+  }
+  // Periode van de reis, "13 juli – 5 augustus" (eind onbekend: "– ?"); zonder geldige begindatum null.
+  function reisPeriode(reis) {
+    var r = reis && typeof reis === 'object' ? reis : {};
+    return isDatum(r.start_datum) ? langeDatum(r.start_datum) + ' – ' + (isDatum(r.eind_datum) ? langeDatum(r.eind_datum) : '?') : null;
+  }
+  // zonderPeriode (2026-12-08): de periode staat dan apart tussen kicker en titel (O.reisPeriode).
+  function startRegel(reis, stops, zonderPeriode) {
     var r = reis && typeof reis === 'object' ? reis : {}, n = rijen(stops).length;
     var dagen = isDatum(r.start_datum) && isDatum(r.eind_datum) ? dagenTussen(r.start_datum, r.eind_datum) : null;
-    return [isDatum(r.start_datum) ? langeDatum(r.start_datum) + ' – ' + (isDatum(r.eind_datum) ? langeDatum(r.eind_datum) : '?') : 'Data ?',
+    return [zonderPeriode ? '' : reisPeriode(r) || 'Data ?',
       dagen != null && dagen >= 0 ? (dagen + 1) + (dagen ? ' dagen' : ' dag') : '',
       nachtenTekst(getal(r.nachten, true)),
       n ? n + (n === 1 ? ' plek' : ' plekken') : ''].filter(Boolean).join(' · ');
@@ -939,7 +962,7 @@
     return { bijVerhaal: a.datum === datum, afwijking: isDatum(datum) && a.datum !== datum };
   }
 
-  window.Opmaak = { groepOp: groepOp, startRegel: startRegel, ritTekst: ritTekst, activiteitBijDag: activiteitBijDag, reisSamenvatting: reisSamenvatting, hoofdstukZin: hoofdstukZin, verhaalDatum: verhaalDatum, verhaalKop: verhaalKop, ritRegel: ritRegel, kantelKant: kantelKant, verhalenVanPlek: verhalenVanPlek, dagLabel: dagLabel, plekPeriode: plekPeriode, langeDatum: langeDatum, kortDatum: kortDatum, euro: euro, prijsTekst: prijsTekst,
+  window.Opmaak = { kenmerkTekst: kenmerkTekst, kamersTekst: kamersTekst, reisPeriode: reisPeriode, groepOp: groepOp, startRegel: startRegel, ritTekst: ritTekst, activiteitBijDag: activiteitBijDag, reisSamenvatting: reisSamenvatting, hoofdstukZin: hoofdstukZin, verhaalDatum: verhaalDatum, verhaalKop: verhaalKop, ritRegel: ritRegel, kantelKant: kantelKant, verhalenVanPlek: verhalenVanPlek, dagLabel: dagLabel, plekPeriode: plekPeriode, langeDatum: langeDatum, kortDatum: kortDatum, euro: euro, prijsTekst: prijsTekst,
     nachtenTekst: nachtenTekst, reistijd: reistijd, vervoerOpties: vervoerOpties, reistijdBereik: reistijdBereik, optieTekst: optieTekst, optiesKop: optiesKop, tekstOf: tekstOf, hartjesVan: hartjesVan, hartjesTekst: hartjesTekst, hartVorm: hartVorm, telVormen: telVormen, isIdee: isIdee, sorteerTeDoen: sorteerTeDoen, opVerlanglijst: opVerlanglijst, slaapStand: slaapStand, slaapStandTekst: slaapStandTekst, splitsMoment: splitsMoment, magAchteraf: magAchteraf, naReis: naReis, smaakprofiel: smaakprofiel, smaakScore: smaakScore, pastBijOns: pastBijOns, aankomstPlekken: aankomstPlekken, vergelijk: vergelijk, datumIn: datumIn, plusDagen: plusDagen, actieveReis: actieveReis, dagOverzicht: dagOverzicht,
     openVanGisteren: openVanGisteren, volgTijd: volgTijd, WIJZIGBAAR: WIJZIGBAAR, valideerWijziging: valideerWijziging, bewerkFase: bewerkFase, wijzigVelden: wijzigVelden, wijzigWachtrijLees: wijzigWachtrijLees, pasWijzigingenToe: pasWijzigingenToe,
     verblijfKenmerken: verblijfKenmerken, wachtrijLees: wachtrijLees, verslagDagen: verslagDagen, verslagVan: verslagVan, verslagExport: verslagExport, VERVOERNAAM: VERVOERNAAM, beoordelingTekst: beoordelingTekst, kortNaam: kortNaam,

@@ -96,19 +96,22 @@
     return h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adres),
       target: '_blank', rel: 'noopener noreferrer' }, adres);
   }
+  // Praktische gegevens in vaste velden met een label (besluit gebruiker 2026-12-08: geen brij aan tekst).
   function Contact(p) {
-    var d = [];
-    if (p.ophaalpunt) d.push(h('li', { key: 'o' }, 'Ophalen: ', kaartLink(p.ophaalpunt)));
-    if (p.vertrekpunt) d.push(h('li', { key: 'w' }, 'Vertrek: ', kaartLink(p.vertrekpunt)));
-    if (p.adres) d.push(h('li', { key: 'a' }, kaartLink(p.adres)));
+    var d = [], rij = function (k, label, waarde) { d.push(h('div', { key: k }, h('dt', null, label), h('dd', null, waarde))); };
     var tel = O.telLink(p.telefoon), web = O.veiligeLink(p.link);
-    if (p.telefoon) d.push(h('li', { key: 't' }, tel ? h('a', { href: tel }, p.telefoon) : p.telefoon));
-    if (p.email) d.push(h('li', { key: 'e' }, h('a', { href: 'mailto:' + encodeURI(p.email) }, p.email)));
-    if (p.via) d.push(h('li', { key: 'v' }, 'Geboekt via ' + p.via));
-    if (p.boekingscode) d.push(h('li', { key: 'b' }, 'Boekingscode ', h('strong', null, p.boekingscode)));
-    if (web) d.push(h('li', { key: 'l' }, h('a', { href: web, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Website' + (p.naam ? ' van ' + p.naam : '') }, 'Website')));
-    return d.length ? h('ul', { className: 'nv-contact' }, d) : null;
+    if (p.via) rij('v', 'Geboekt via', p.via);
+    if (p.boekingscode) rij('b', 'Boekingscode', h('strong', null, p.boekingscode));
+    if (p.ophaalpunt) rij('o', 'Ophalen', kaartLink(p.ophaalpunt));
+    if (p.vertrekpunt) rij('w', 'Vertrek', kaartLink(p.vertrekpunt));
+    if (p.adres) rij('a', 'Adres', kaartLink(p.adres));
+    if (p.telefoon) rij('t', 'Telefoon', tel ? h('a', { href: tel }, p.telefoon) : p.telefoon);
+    if (p.email) rij('e', 'E-mail', h('a', { href: 'mailto:' + encodeURI(p.email) }, p.email));
+    if (web) rij('l', 'Website', h('a', { href: web, target: '_blank', rel: 'noopener noreferrer' }, websiteNaam(web)));
+    return d.length ? h('dl', { className: 'nv-contact' }, d) : null;
   }
+  // "www.expedia.nl/…" → "expedia.nl": zie je meteen naar welke site de link gaat.
+  function websiteNaam(url) { var m = /^https?:\/\/(?:www\.)?([^/]+)/i.exec(url || ''); return m ? m[1] : 'Website'; }
   function naar(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   function reisUrl(slug) { return '?reis=' + encodeURIComponent(slug); }
 
@@ -580,7 +583,14 @@
         : verslagLeeg ? h('button', { type: 'button', className: 'nv-meer', onClick: function () { setSchrijf(true); } }, 'Schrijf je verslag van gisteren') : null);
   }
   // Notitie onderweg (wifi, deurcode, gate): regels behouden.
-  function Notitie(p) { return p.tekst ? h('p', { className: 'nv-vandaag__notitie' }, p.tekst) : null; }
+  // Notitie: losse punten (gescheiden door " · ") als lijstje, anders één alinea (besluit gebruiker 2026-12-08).
+  function Notitie(p) {
+    var t = String(p.tekst || '').trim();
+    if (!t) return null;
+    var delen = t.split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return delen.length > 1 ? h('ul', { className: 'nv-vandaag__notitie nv-notitie' }, delen.map(function (x, i) { return h('li', { key: i }, x); }))
+      : h('p', { className: 'nv-vandaag__notitie' }, t);
+  }
   // Betaalstatus op Vandaag (besluit gebruiker 2026-10-04): betaald, nog betalen, of onbekend ("Status ?").
   function BetaalStatus(p) {
     var label = p.status === 'betaald' ? 'Betaald' : p.status === 'geboekt' ? 'Nog betalen' : !p.status ? 'Status ?' : null;
@@ -717,12 +727,12 @@
         v ? h(VandaagBlok, { titel: 'Slapen vannacht', icoon: 'bed' },
           h('div', { className: 'nv-vandaag__regel' },
             h(Wijzigbaar, { tabel: 'verblijven', rij: v, naam: v.naam, wz: p.wz, bewerk: p.beheerder },
-              h('p', { className: 'nv-vandaag__hoofd' }, O.veiligeLink(v.link) ? h('a', { href: v.link, target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
+              h('p', { className: 'nv-vandaag__hoofd' }, O.veiligeLink(v.link) ? h('a', { href: O.veiligeLink(v.link), target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
               O.verblijfKenmerken(v) ? h('p', { className: 'nv-vandaag__tijd' }, O.verblijfKenmerken(v)) : null,
               x.nachtNr === 1 && v.inchecktijd ? h('p', { className: 'nv-vandaag__tijd' }, 'inchecken vanaf ' + O.tijd(v.inchecktijd)) : null,
               h(BetaalStatus, { status: v.status }),
-              h(Notitie, { tekst: v.notitie }),
-              h(Contact, { adres: v.adres, telefoon: v.telefoon, email: v.email, via: v.geboekt_via, boekingscode: v.boekingscode })))) : null,
+              h(Contact, { adres: v.adres, telefoon: v.telefoon, email: v.email, via: v.geboekt_via, boekingscode: v.boekingscode }),
+              h(Notitie, { tekst: v.notitie })))) : null,
         x.activiteiten.length ? h(VandaagBlok, { titel: 'Gepland', icoon: 'calendar' }, x.activiteiten.map(function (a) { return h(GeplandRegel, { key: a.id, x: a, wz: p.wz, bewerk: p.beheerder }); })) : null,
         x.vrij ? h(VandaagBlok, { titel: 'Vrije dag', icoon: 'sun' },
           x.ideeen.length ? h(React.Fragment, null, h('p', { className: 'nv-muted nv-vandaag__uitleg' }, 'Niets gepland. Dit vinden jullie het leukst hier:'),
@@ -809,8 +819,10 @@
       h('div', { className: 'nv-opening__in' },
         h('div', { className: 'nv-opening__kop' },
           h('p', { className: 'nv-label' }, r.kicker || 'Reisgids'),
+          // De periode tussen kicker en titel (besluit gebruiker 2026-12-08); de rest van de regel eronder.
+          O.reisPeriode(r) ? h('p', { className: 'nv-opening__periode' }, O.reisPeriode(r)) : null,
           h('h1', null, r.titel),
-          h('p', { className: 'nv-opening__regel' }, O.startRegel(r, p.stops))),
+          h('p', { className: 'nv-opening__regel' }, O.startRegel(r, p.stops, !!O.reisPeriode(r)))),
         // Links de kop, "Stel je voor" en de feiten (onderaan uitgelijnd), rechts de reisscore: even hoog, zonder lege vlakken.
         kader ? h('section', { className: 'nv-kader' + (scoreEl && links ? '' : ' nv-kader--een'), 'aria-label': titel || 'Over deze reis' },
           links ? h('div', { className: 'nv-kader__links' },
@@ -933,7 +945,7 @@
         var zin = O.hoofdstukZin(s);
         var heeft = !!(p.perPlek && p.perPlek[s.id] && p.perPlek[s.id].tonen.length);
         return h('li', { key: s.id, className: 'nv-hst' + (i % 2 ? ' nv-hst--om' : '') },
-          ritTekst ? h('p', { className: 'nv-hst__rit' }, h(G.Icon, { name: leg.leg_vervoer || 'reis', size: 16 }), h('span', null, ritTekst)) : h('div', { className: 'nv-hst__tussen' }),
+          ritTekst ? h('p', { className: 'nv-hst__rit' }, h('span', { className: 'nv-hst__ritlabel' }, h(G.Icon, { name: leg.leg_vervoer || 'reis', size: 18 }), h('span', null, ritTekst))) : h('div', { className: 'nv-hst__tussen' }),
           h('div', { className: 'nv-hst__rij' },
             h('figure', { className: 'nv-hst__foto' },
               h('div', { className: 'nv-hst__beeld' }, f.image && h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit })),
@@ -947,8 +959,8 @@
                 teller(tel.tiener, 'tiener', 'ster', 'sterren', 'tieners'),
                 teller(tel.volwassene, 'volwassene', 'hartje', 'hartjes', 'ouders')) : null,
               h('p', { className: 'nv-hst__links' },
-                heeft && p.naarVerhaal ? h('button', { type: 'button', className: 'nv-hst__knop', onClick: function () { p.naarVerhaal(s.id); } }, 'Lees het dagverhaal', PIJL) : null,
-                h('button', { type: 'button', className: 'nv-hst__knop' + (heeft ? ' nv-hst__knop--stil' : ''), onClick: function () { p.kiesPlek(s.id); } },
+                heeft && p.naarVerhaal ? h('button', { type: 'button', className: 'nv-hst__knop nv-hst__knop--hoofd', onClick: function () { p.naarVerhaal(s.id); } }, 'Lees het dagverhaal', h('span', { className: 'nv-onzichtbaar' }, ' van ' + kortNaam(s.naam)), PIJL) : null,
+                h('button', { type: 'button', className: 'nv-hst__knop nv-hst__knop--rand', onClick: function () { p.kiesPlek(s.id); } },
                   'Bekijk in Route', h('span', { className: 'nv-onzichtbaar' }, ': ' + kortNaam(s.naam)), PIJL)))));
       })));
   }
@@ -965,6 +977,16 @@
     var laatste = r.length ? r[r.length - 1].stop_id : stops.length ? stops[stops.length - 1].id : null, uit = {};
     stops.forEach(function (s) { uit[s.id] = O.verhalenVanPlek(verhalen, s.id, s.nachten, s.id === laatste); });
     return uit;
+  }
+  // Wisselknop tussen Dag voor dag en Route voor dezelfde plek (besluit gebruiker 2026-12-08), in beide plakbalken.
+  function Wissel(p) {
+    var knop = function (soort, tekst, doe) {
+      var aan = p.actief === soort;
+      return h('button', { type: 'button', className: 'nv-wissel__knop', 'aria-pressed': aan,
+        'aria-label': aan ? tekst + ' (hier ben je)' : tekst + ' van ' + p.plek, onClick: aan ? undefined : doe }, tekst);
+    };
+    return h('div', { className: 'nv-wissel', role: 'group', 'aria-label': 'Wissel tussen dagen en route' },
+      knop('dagen', 'Dagen', p.naarDagen), knop('route', 'Route', p.naarRoute));
   }
   function aankomstVan(route, dagen, stopId) {
     var leg = route.filter(function (x) { return x.stop_id === stopId; }).sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); })[0];
@@ -1011,13 +1033,14 @@
           h('p', { className: 'nv-plekhero__sub' }, bezoeken > 1 ? bezoeken + ' bezoeken · ' + nachtenPlek(p.route, s) : wanneerTekst(d0[0], s))),
         f.credit && h(G.PhotoCredit, { by: f.credit })),
       // Eigen plakstrook over de volle breedte (een plakkend element blijft alleen binnen zijn eigen ouder plakken).
-      h('div', { className: 'nv-plekplak' }, h('div', { className: 'nv-wrap' },
+      h('div', { className: 'nv-plekplak' }, h('div', { className: 'nv-wrap nv-plekplak__rij' },
         h('div', { className: 'nv-tabs', role: 'tablist', 'aria-label': 'Plekken', ref: tabsRef, onKeyDown: toets },
           p.stops.map(function (x) {
             var aan = x.id === s.id;
             return h('button', { key: x.id, id: 'vtab-' + x.id, type: 'button', role: 'tab', className: 'nv-tab',
               'aria-selected': aan, 'aria-controls': 'verhaal-paneel', tabIndex: aan ? 0 : -1, onClick: function () { kies(x.id); } }, kortNaam(x.naam));
-          })))),
+          })),
+        h(Wissel, { actief: 'dagen', plek: kortNaam(s.naam), naarRoute: function () { p.kiesPlek(s.id); } }))),
       h('div', { id: 'verhaal-paneel', role: 'tabpanel', 'aria-labelledby': 'vtab-' + s.id },
         h('div', { className: 'nv-wrap' },
           p.beheerder && vp.buiten ? h('p', { className: 'nv-melding' }, vp.buiten + (vp.buiten === 1 ? ' dagverhaal valt' : ' dagverhalen vallen') + ' buiten de nachten van ' + kortNaam(s.naam) + ' en ' + (vp.buiten === 1 ? 'wordt' : 'worden') + ' niet getoond.') : null,
@@ -1154,7 +1177,8 @@
             h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Vorige plek' + (vorige ? ': ' + kortNaam(vorige.naam) : ''), disabled: !vorige,
               onClick: function () { if (vorige) kies(vorige.id); } }, '‹'),
             h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Volgende plek' + (volgende ? ': ' + kortNaam(volgende.naam) : ''), disabled: !volgende,
-              onClick: function () { if (volgende) kies(volgende.id); } }, '›'))),
+              onClick: function () { if (volgende) kies(volgende.id); } }, '›')),
+          p.naarVerhaal ? h(Wissel, { actief: 'route', plek: kortNaam(s.naam), naarDagen: function () { p.naarVerhaal(s.id); } }) : null),
         h('article', { className: 'nv-plek', id: 'plek-paneel', role: 'tabpanel', 'aria-labelledby': 'tab-' + s.id },
           h('div', { className: 'nv-plek__foto' }, f.image && h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit })),
           h('div', null,
@@ -1204,13 +1228,13 @@
                 return h('div', { key: v.id, className: 'nv-verblijf' },
                   h(Wijzigbaar, { tabel: 'verblijven', rij: v, naam: v.naam, wz: p.wz, bewerk: p.bewerk },
                     h('div', { className: 'nv-verblijf__kop' },
-                      h('span', { className: 'nv-verblijf__naam' }, O.veiligeLink(v.link) ? h('a', { href: v.link, target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
+                      h('span', { className: 'nv-verblijf__naam' }, O.veiligeLink(v.link) ? h('a', { href: O.veiligeLink(v.link), target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
                       h(G.StatusBadge, { status: v.status || undefined, label: O.statusLabel(v) })),
                     h('span', { className: 'nv-verblijf__wanneer' }, [O.verblijfPeriode(v), nachtenTekst(v.nachten),
                       O.tijd(v.inchecktijd) && 'inchecken ' + O.tijd(v.inchecktijd), O.tijd(v.uitchecktijd) && 'uitchecken ' + O.tijd(v.uitchecktijd)].filter(Boolean).join(' · ')),
-                    h(Notitie, { tekst: v.notitie }),
-                    // Alleen de contactvelden; de website staat al op de naam.
-                    h(Contact, { adres: v.adres, telefoon: v.telefoon, email: v.email, via: v.geboekt_via, boekingscode: v.boekingscode })));
+                    // Eerst de vaste velden (geboekt via, code, adres, contact; de website staat al op de naam), dan de notitie als lijstje.
+                    h(Contact, { adres: v.adres, telefoon: v.telefoon, email: v.email, via: v.geboekt_via, boekingscode: v.boekingscode }),
+                    h(Notitie, { tekst: v.notitie })));
               })) :
             h('p', { className: 'nv-slapen' },
               h(G.StatusBadge, { status: opties.length ? 'optie' : 'open', label: opties.length ? 'Opties' : 'Nog te bepalen' }),
@@ -1275,6 +1299,30 @@
   var KAMERINDELING = { twee_kamers_apart: '2 kamers apart', gezinskamer: 'Gezinskamer',
     appartement_2_slaapkamers: 'Appartement, 2 slaapkamers', anders: 'Andere indeling' };
 
+  // Verblijfkaart (besluit gebruiker 2026-12-08), zelfde vormgeving als G.StayCard: een kenmerk dat er is staat er
+  // gewoon ("Ontbijt"), wat er niet is doorgestreept ("Zwembad" in is-off), onbekend met "?". Kamertype vóór de
+  // beoordeling. De naam linkt naar de site waar geboekt is (verblijven.link).
+  function VerblijfKaart(p) {
+    var v = p.v, web = O.veiligeLink(v.link);
+    var kenmerk = function (k, icoon, woord, waarde) {
+      var t = O.kenmerkTekst(woord, waarde);
+      return h('li', { key: k, className: t.uit ? 'is-off' : t.onbekend ? 'is-onbekend' : '' },
+        h(G.Icon, { name: icoon, size: 16 }), t.tekst, t.uit ? h('span', { className: 'nv-onzichtbaar' }, ' (niet)') : null);
+    };
+    var kamers = O.kamersTekst(v, KAMERINDELING);
+    var rating = O.beoordelingTekst(v);
+    return h('article', { className: 'rg-stay' + (p.image ? '' : ' rg-stay--noimg') },
+      h('div', { className: 'rg-stay__photo' }, p.image ? h('img', { src: p.image, alt: '' }) : h(G.Icon, { name: 'bed', size: 28 }),
+        h(G.StatusBadge, { status: v.status || undefined, label: O.statusLabel(v), onPhoto: !!p.image })),
+      h('div', { className: 'rg-stay__body' },
+        h('p', { className: 'rg-stay__place' }, p.place, ' · ', [nachtenTekst(v.nachten), v.geboekt_via && 'via ' + v.geboekt_via].filter(Boolean).join(' · ')),
+        h('h4', null, web ? h('a', { href: web, target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
+        h('ul', { className: 'rg-stay__amen' },
+          kenmerk('o', 'cup', 'Ontbijt', v.ontbijt), kenmerk('z', 'pool', 'Zwembad', v.zwembad),
+          h('li', { key: 'k', className: kamers ? '' : 'is-onbekend' }, h(G.Icon, { name: 'bed', size: 16 }), kamers || 'Kamers ?'),
+          h('li', { key: 'r', className: rating == null ? 'is-onbekend' : '' }, h(G.Icon, { name: 'ster', size: 16 }), rating != null ? rating : 'Beoordeling ?')),
+        h('p', { className: 'rg-stay__price' }, v.prijs != null ? O.euro(v.prijs) : '€ ?')));
+  }
   function Slapen(p) {
     var rij = React.useRef(null), r = p.reis, kop = (r.secties && r.secties.slapen) || {};
     function schuif(n) { var el = rij.current; if (el) el.scrollBy({ left: n * el.clientWidth * 0.8, behavior: 'smooth' }); }
@@ -1294,13 +1342,7 @@
         heeft ? h('div', { className: 'nv-rij', ref: rij, tabIndex: 0, 'aria-label': 'Verblijven, veeg voor meer' }, p.verblijven.map(function (v) {
           var s = stopOpId(p.stops, v.stop_id);
           // Geen foto van het verblijf: de foto van de plek (besluit gebruiker 2026-10-07), geen leeg gestreept vlak.
-          return h(G.StayCard, A(p.foto(v.foto_id || (s && s.foto_id)), { key: v.id, name: v.naam, place: kortNaam(v.plaats || (s && s.naam) || '?'),
-            nights: [nachtenTekst(v.nachten), v.geboekt_via && 'via ' + v.geboekt_via].filter(Boolean).join(' · '),
-            price: v.prijs != null ? Number(v.prijs) : '€ ?',
-            breakfast: v.ontbijt == null ? undefined : v.ontbijt, pool: v.zwembad == null ? undefined : v.zwembad,
-            rooms: v.kamers == null ? undefined : v.kamers,
-            layout: (v.kamerindeling === 'anders' && v.kamerindeling_toelichting) || KAMERINDELING[v.kamerindeling],
-            rating: O.beoordelingTekst(v), status: v.status || undefined, statusLabel: O.statusLabel(v), href: O.veiligeLink(v.link) }));
+          return h(VerblijfKaart, A(p.foto(v.foto_id || (s && s.foto_id)), { key: v.id, v: v, place: kortNaam(v.plaats || (s && s.naam) || '?') }));
         })) : null));
   }
 
@@ -1441,6 +1483,8 @@
         info.feiten.length ? h('dl', { className: 'nv-infoblok__feiten' }, info.feiten.map(function (r) {
           return h(React.Fragment, { key: r[0] }, h('dt', null, r[0]), h('dd', null, r[1]));
         })) : null,
+        // Startpunt (activiteiten.ophaalpunt) onder Duur/Kosten/Let op, met Google Maps (besluit gebruiker 2026-12-08).
+        info.startpunt ? h('p', { className: 'nv-infoblok__start' }, h('span', null, 'Startpunt: '), kaartLink(info.startpunt)) : null,
         info.link ? h('p', null, h('a', { href: info.link, target: '_blank', rel: 'noopener noreferrer' }, 'Meer informatie ↗')) : null,
         p.knop ? h('div', { className: 'nv-infovenster__hart' }, p.knop, p.gevers) : null));
   }
@@ -1458,6 +1502,8 @@
     var kop = (p.reis.secties && p.reis.secties.doen) || {};
     var hart = p.hart, g = hart.g;
     var fs = React.useState('alles'), filter = fs[0], setFilter = fs[1];
+    // Verlanglijstje standaard ingeklapt (besluit gebruiker 2026-12-08); "Wat we deden" na de reis blijft open.
+    var uk = React.useState(false), uitgeklapt = uk[0] || p.herinnering, setUitgeklapt = uk[1];
     // Verlanglijstje: ideeën alleen met minstens één hartje of ster, geboekt e.d. altijd (besluit gebruiker 2026-10-04).
     // De stand bij het laden telt mee, zodat iets dat je hier ontzet niet meteen verdwijnt en je het kunt terugzetten.
     // Bij een afgeronde reis (Wat we deden) of zonder gezinsdata blijft alles staan.
@@ -1479,18 +1525,24 @@
           h('h2', { className: 'nv-kop' }, kop.title || (p.herinnering ? 'Wat we deden' : 'Op het verlanglijstje')),
           kop.intro && h('p', { className: 'nv-tekst nv-muted' }, kop.intro),
           p.herinnering && g.werkt && lijst.length ? h('p', { className: 'nv-tekst nv-muted' }, 'Wat was leuk? Geef je hartje of ster: vanaf de dag zelf betekent dat ‘was leuk’.') : null),
-        g.werkt && lijst.length ? h('div', { className: 'nv-doenfilter', role: 'group', 'aria-label': 'Toon' }, filters.map(function (f) {
-          return h('button', { key: f[0], type: 'button', className: 'nv-tab', 'aria-pressed': filter === f[0], onClick: function () { setFilter(f[0]); } }, f[1]);
-        })) : null,
+        // Eén knop die blijft staan (focus blijft erop); de lijst met filter zit in #doen-lijst, alleen uitgeklapt.
+        !p.herinnering && lijst.length ? h('div', { className: 'nv-doendicht' },
+          h('button', { type: 'button', className: 'nv-knop', 'aria-expanded': uitgeklapt, 'aria-controls': 'doen-lijst', onClick: function () { setUitgeklapt(!uitgeklapt); } },
+            (uitgeklapt ? 'Verberg' : 'Toon') + ' het verlanglijstje (' + lijst.length + ')')) : null,
         h(HartMelding, { hart: hart }),
         !p.activiteiten.length ? h(Leeg, { herinnering: p.herinnering, tekst: 'Nog geen activiteiten gekozen.' }) :
         !lijst.length ? h('p', { className: 'nv-muted' }, 'Nog niets met een hartje of ster. Geef ze bij ‘Te doen’ in Route.') :
-        !groepen.length ? h('p', { className: 'nv-muted' }, filter === 'tiener' ? 'Nog geen ster van een tiener.' : 'Nog geen hartje van een ouder.') :
-        groepen.map(function (x) {
-          return h('div', { key: x.s ? x.s.id : 'los', className: 'nv-doengroep' },
-            h('h3', { className: 'nv-doengroep__plek' }, x.s ? kortNaam(x.s.naam) : 'Overig'),
-            x.items.map(function (a) { return h(ActiviteitRij, { key: a.id, x: a, hart: hart }); }));
-        })));
+        h('div', { id: 'doen-lijst', hidden: !uitgeklapt },
+          g.werkt ? h('div', { className: 'nv-doenfilter', role: 'group', 'aria-label': 'Toon' }, filters.map(function (f) {
+            return h('button', { key: f[0], type: 'button', className: 'nv-tab', 'aria-pressed': filter === f[0], onClick: function () { setFilter(f[0]); } }, f[1]);
+          })) : null,
+          !uitgeklapt ? null :
+          !groepen.length ? h('p', { className: 'nv-muted' }, filter === 'tiener' ? 'Nog geen ster van een tiener.' : 'Nog geen hartje van een ouder.') :
+          groepen.map(function (x) {
+            return h('div', { key: x.s ? x.s.id : 'los', className: 'nv-doengroep' },
+              h('h3', { className: 'nv-doengroep__plek' }, x.s ? kortNaam(x.s.naam) : 'Overig'),
+              x.items.map(function (a) { return h(ActiviteitRij, { key: a.id, x: a, hart: hart }); }));
+          }))));
   }
 
   function Kosten(p) {
@@ -1546,7 +1598,7 @@
               tel ? h('a', { className: 'nv-nood__nummer', href: tel }, h('strong', null, v.alarmnummer), h('span', null, 'Alarmcentrale ' + v.naam))
                 : h('span', { className: 'nv-nood__nummer' }, h('span', null, v.naam)),
               v.polisnummer ? h('span', { className: 'nv-nood__uitleg' }, 'Polisnummer ', h('strong', null, v.polisnummer)) : null,
-              O.veiligeLink(v.link) ? h('a', { className: 'nv-nood__uitleg', href: v.link, target: '_blank', rel: 'noopener noreferrer' }, 'Website') : null);
+              O.veiligeLink(v.link) ? h('a', { className: 'nv-nood__uitleg', href: O.veiligeLink(v.link), target: '_blank', rel: 'noopener noreferrer' }, 'Website') : null);
           })))
           : p.beheerder && !n.fout ? h('p', { className: 'nv-muted' }, 'Reisverzekering nog niet ingevuld: geef Claude de naam, het nummer van de alarmcentrale en het polisnummer.') : null));
   }

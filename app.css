@@ -36,6 +36,7 @@ main > .nv-blok:nth-child(odd of .nv-blok:not(.nv-vandaag)) .rg-budget { backgro
 .nv-opening--zonder .nv-opening__kop { color: var(--ink); text-shadow: none; padding-top: var(--space-7); }
 .nv-opening__kop .nv-label { color: inherit; text-align: center; letter-spacing: .34em; font-size: 13px; margin: 0; }
 .nv-opening__kop h1 { color: inherit; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(64px, 16vw, 140px); line-height: .9; margin: var(--space-2) 0 var(--space-3); overflow-wrap: anywhere; }
+.nv-opening__periode { margin: var(--space-3) 0 0; font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: inherit; }
 .nv-opening__regel { display: inline-block; color: inherit; margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--scrim) 45%, transparent); line-height: 1.6; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
 /* Het kader: papier voor 86 % dekkend met wat vervaging, zodat de foto erdoor schemert en de tekst leesbaar blijft. */
 .nv-kader { border-radius: var(--radius-lg); padding: var(--space-5) var(--space-4); box-shadow: var(--shadow-card);
@@ -101,6 +102,8 @@ main > .nv-blok:nth-child(odd of .nv-blok:not(.nv-vandaag)) .rg-budget { backgro
 .nv-hst__rit { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: 0; padding: var(--space-5) 0; font-size: 13px; font-weight: 600; color: var(--lagoon); text-align: center; }
 .nv-hst__rit::before, .nv-hst__rit::after { content: ""; flex: 0 1 64px; min-width: 12px; border-top: 1.5px dashed var(--line-strong); }
 .nv-hst__rit > span { flex: 0 1 auto; min-width: 0; }
+/* De rit als duidelijk label op de stippellijn. */
+.nv-hst__ritlabel { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: var(--paper-raised); border: 1px solid var(--line); font-size: 15px; font-weight: 700; color: var(--lagoon); box-shadow: var(--shadow-card); }
 .nv-hst__rit .rg-icon { flex: none; }
 @media (max-width: 519px) { .nv-hst__rit::before, .nv-hst__rit::after { flex-basis: 20px; } }
 .nv-hst__tussen { height: var(--space-6); }
@@ -117,9 +120,12 @@ main > .nv-blok:nth-child(odd of .nv-blok:not(.nv-vandaag)) .rg-budget { backgro
 .nv-hst__citaat { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 24px; line-height: 1.3; color: var(--ink); }
 /* Sterren (tieners) en hartjes (ouders) bij de ideeën van deze plek, zoals eerder op de tegel. */
 .nv-hst__hart { display: flex; gap: var(--space-3); margin: var(--space-3) 0 0; font-size: 14px; font-weight: 700; color: var(--ink); }
-.nv-hst__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: var(--space-2) 0 0; }
+.nv-hst__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; }
 .nv-hst__knop { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--lagoon); cursor: pointer; }
-.nv-hst__knop--stil { color: var(--ink-muted); }
+/* Duidelijke knoppen bij een hoofdstuk (besluit gebruiker 2026-12-08): dagverhaal gevuld, Route omlijnd. */
+.nv-hst__knop--hoofd, .nv-hst__knop--rand { padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1.5px solid var(--lagoon); }
+.nv-hst__knop--hoofd { background: var(--lagoon); color: var(--on-lagoon); }
+.nv-hst__knop--rand { background: var(--paper-raised); color: var(--lagoon); }
 .nv-hst__knop:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (min-width: 820px) {
   .nv-hst__rij { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
@@ -170,6 +176,21 @@ main > .nv-blok:nth-child(odd of .nv-blok:not(.nv-vandaag)) .rg-budget { backgro
 #verhaal-paneel { scroll-margin-top: 56px; }
 .nv-plekplak { position: sticky; top: var(--balk-h); z-index: 30; background: var(--blok-bg, var(--paper)); }
 .nv-plekplak .nv-tabs { position: static; margin-bottom: 0; }
+.nv-plekplak__rij { display: flex; align-items: center; gap: var(--space-3); }
+.nv-plekplak__rij .nv-tabs { flex: 1; min-width: 0; }
+/* Wisselknop Dagen | Route voor dezelfde plek (besluit gebruiker 2026-12-08). */
+.nv-wissel { flex: none; display: inline-flex; border: 1.5px solid var(--lagoon); border-radius: var(--radius-pill); overflow: hidden; background: var(--paper-raised); }
+.nv-wissel__knop { min-height: 44px; padding: 0 var(--space-3); border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--lagoon); cursor: pointer; }
+.nv-wissel__knop[aria-pressed="true"] { background: var(--lagoon); color: var(--on-lagoon); cursor: default; }
+.nv-wissel__knop:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
+.nv-plekbalk .nv-wissel { margin-left: auto; }
+/* Smalle telefoon (< 380 px): plaknaam in Route op een eigen regel, pijlen en wisselknop eronder (de naam brak anders per letter); contact in een ingesprongen blok label boven waarde. */
+@media (max-width: 379px) {
+  .nv-plekbalk { flex-wrap: wrap; row-gap: var(--space-2); }
+  .nv-plekbalk__nu { flex: 1 0 100%; }
+  .nv-activiteit .nv-contact > div, .nv-onderweg .nv-contact > div { grid-template-columns: 1fr; gap: 0; }
+  .nv-activiteit .nv-contact > div + div, .nv-onderweg .nv-contact > div + div { margin-top: var(--space-1); }
+}
 .nv-plekhero { position: relative; height: 460px; max-height: 85svh; display: flex; align-items: flex-end; color: var(--on-photo); overflow: hidden; isolation: isolate; background: var(--lagoon); }
 .nv-plekhero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .nv-plekhero::before { content: ""; position: absolute; inset: 0; z-index: -1;
@@ -255,6 +276,9 @@ main > .nv-blok:nth-child(odd of .nv-blok:not(.nv-vandaag)) .rg-budget { backgro
 .nv-infoblok__feiten { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); margin: var(--space-2) 0 var(--space-3); font-size: 14px; }
 .nv-infoblok__feiten dt { color: var(--ink-muted); font-weight: 600; }
 .nv-infoblok__feiten dd { margin: 0; }
+.nv-infoblok__start { margin: 0 0 var(--space-3); font-size: 14px; }
+.nv-infoblok__start span { color: var(--ink-muted); font-weight: 600; }
+.nv-infoblok__start a { color: var(--lagoon); font-weight: 600; overflow-wrap: anywhere; }
 .nv-infovenster__hart { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .nv-infovenster__hart .nv-gevers { margin: 0; }
 @media (min-width: 720px) { .nv-infovenster { margin: auto; border-radius: var(--radius-lg); } }
@@ -407,6 +431,9 @@ button.nv-onderweg__rij:hover .nv-onderweg__route, button.nv-onderweg__rij:focus
 .nv-verslag__dag .nv-doengroep__plek { margin-top: 0; }
 .nv-vandaag__status { margin: 6px 0 0; }
 .nv-vandaag__notitie { margin: 8px 0 0; padding: 8px 12px; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--lagoon-soft); border-radius: var(--radius-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Notitie met losse punten als lijstje. */
+.nv-notitie { margin-top: var(--space-2); padding-left: calc(12px + 1.1em); }
+.nv-notitie li + li { margin-top: 2px; }
 .nv-vandaag__toevoegen { display: block; margin: 0 0 var(--space-4); }
 /* Bewerken onderweg: formulier in het blok zelf, met de velden van het inlogscherm (nv-veld). */
 .nv-wijzig { display: grid; gap: var(--space-3); }
@@ -465,7 +492,11 @@ button.nv-onderweg__rij:hover .nv-onderweg__route, button.nv-onderweg__rij:focus
 /* Onderweg: heen- of terugreisdag onder zijn rit. */
 .nv-onderweg__dag { display: block; margin-top: 2px; font-size: 14px; color: var(--ink); }
 /* Praktische gegevens: adres, telefoon, e-mail, boekingscode (schermen.js, Contact). */
-.nv-contact { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 14px; line-height: 1.5; }
+/* Praktische gegevens in vaste velden: label links, waarde rechts (besluit gebruiker 2026-12-08). */
+.nv-contact { display: grid; gap: 2px; margin: var(--space-2) 0 0; font-size: 14px; line-height: 1.45; }
+.nv-contact > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--space-2); }
+.nv-contact dt { color: var(--ink-muted); font-weight: 600; }
+.nv-contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .nv-contact a { color: var(--lagoon); font-weight: 600; overflow-wrap: anywhere; }
 /* Geboekte verblijven in het plek-paneel, per verblijf data en contact. */
 .nv-verblijven { margin: var(--space-5) 0 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--line); }
@@ -481,6 +512,7 @@ button.nv-onderweg__rij:hover .nv-onderweg__route, button.nv-onderweg__rij:focus
 .nv-activiteit { border-bottom: 1px solid var(--line); }
 /* Doen: per plek, filter op tieners/ouders en hartjes van het gezin. */
 .nv-doenfilter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.nv-doendicht { display: flex; justify-content: center; margin-bottom: var(--space-4); }
 .nv-doenfilter .nv-tab[aria-pressed="true"], .nv-wijzig__status .nv-tab[aria-pressed="true"] { background: var(--lagoon); border-color: var(--lagoon); color: var(--on-lagoon); }
 .nv-doenmelding { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--terracotta-soft); color: var(--ink); font-size: 14px; }
 .nv-doengroep + .nv-doengroep { margin-top: var(--space-5); }

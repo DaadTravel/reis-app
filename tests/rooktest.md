@@ -125,6 +125,17 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
 - [ ] **Weer** — in het plek-paneel van een komende reis "Weer half juli:
       meestal ± …" met bron; binnen 15 dagen per dag de verwachting (lokaal:
       `&vandaag=…&nepweer=1`).
+- [ ] **Verbeterronde 2026-12-08** — opening: periode tussen "Zomer 2027"
+      en de titel, eronder dagen · nachten · plekken. Hoofdstukken: rit als
+      label op de stippellijn, "Lees het dagverhaal" gevuld en "Bekijk in
+      Route" omlijnd. **Dagen | Route**: in Dag voor dag bij Llanes op Route
+      tikken → Route staat op Llanes; in Route › naar Picos en op Dagen →
+      Dag voor dag op Picos. Slapen: "Ontbijt" zonder "ja", geen zwembad =
+      doorgestreept, onbekend "?", kamers vóór beoordeling, naam linkt naar
+      de boekingssite. Verblijf in Route en Vandaag: velden met label
+      (Geboekt via, Boekingscode, Adres, Telefoon, E-mail), notitie als
+      lijstje. Doen: ingeklapt met "Toon het verlanglijstje (N)". Info-venster
+      Ruta del Cares: "Startpunt: Funicular de Bulnes…" opent Google Maps.
 
 ## Onderweg (actieve reis)
 
