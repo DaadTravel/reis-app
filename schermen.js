@@ -1178,7 +1178,7 @@
               onClick: function () { if (vorige) kies(vorige.id); } }, '‹'),
             h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Volgende plek' + (volgende ? ': ' + kortNaam(volgende.naam) : ''), disabled: !volgende,
               onClick: function () { if (volgende) kies(volgende.id); } }, '›')),
-          p.naarVerhaal ? h(Wissel, { actief: 'route', plek: kortNaam(s.naam), naarDagen: function () { p.naarVerhaal(s.id); } }) : null),
+          p.naarVerhaal ? h(Wissel, { actief: 'route', plek: kortNaam(s.naam), naarDagen: function () { p.naarVerhaal(s.id, 'verhaal-paneel'); } }) : null),
         h('article', { className: 'nv-plek', id: 'plek-paneel', role: 'tabpanel', 'aria-labelledby': 'tab-' + s.id },
           h('div', { className: 'nv-plek__foto' }, f.image && h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit })),
           h('div', null,
@@ -1232,6 +1232,8 @@
                       h(G.StatusBadge, { status: v.status || undefined, label: O.statusLabel(v) })),
                     h('span', { className: 'nv-verblijf__wanneer' }, [O.verblijfPeriode(v), nachtenTekst(v.nachten),
                       O.tijd(v.inchecktijd) && 'inchecken ' + O.tijd(v.inchecktijd), O.tijd(v.uitchecktijd) && 'uitchecken ' + O.tijd(v.uitchecktijd)].filter(Boolean).join(' · ')),
+                    // De basis (ontbijt, zwembad, kamers) zoals op de kaart in Slapen; hier zonder beoordeling.
+                    h(Kenmerken, { v: v, className: 'nv-verblijf__kenmerken' }),
                     // Eerst de vaste velden (geboekt via, code, adres, contact; de website staat al op de naam), dan de notitie als lijstje.
                     h(Contact, { adres: v.adres, telefoon: v.telefoon, email: v.email, via: v.geboekt_via, boekingscode: v.boekingscode }),
                     h(Notitie, { tekst: v.notitie })));
@@ -1302,8 +1304,10 @@
   // Verblijfkaart (besluit gebruiker 2026-12-08), zelfde vormgeving als G.StayCard: een kenmerk dat er is staat er
   // gewoon ("Ontbijt"), wat er niet is doorgestreept ("Zwembad" in is-off), onbekend met "?". Kamertype vóór de
   // beoordeling. De naam linkt naar de site waar geboekt is (verblijven.link).
-  function VerblijfKaart(p) {
-    var v = p.v, web = O.veiligeLink(v.link);
+  // De basis van een verblijf: ontbijt, zwembad, kamers (en op de kaart in Slapen ook de beoordeling). Gedeeld door
+  // de kaart in Slapen en het blok Slapen per plek in Route (besluit gebruiker 2026-12-08), zodat beide hetzelfde tonen.
+  function Kenmerken(p) {
+    var v = p.v;
     var kenmerk = function (k, icoon, woord, waarde) {
       var t = O.kenmerkTekst(woord, waarde);
       return h('li', { key: k, className: t.uit ? 'is-off' : t.onbekend ? 'is-onbekend' : '' },
@@ -1311,16 +1315,20 @@
     };
     var kamers = O.kamersTekst(v, KAMERINDELING);
     var rating = O.beoordelingTekst(v);
+    return h('ul', { className: 'rg-stay__amen' + (p.className ? ' ' + p.className : '') },
+      kenmerk('o', 'cup', 'Ontbijt', v.ontbijt), kenmerk('z', 'pool', 'Zwembad', v.zwembad),
+      h('li', { key: 'k', className: kamers ? '' : 'is-onbekend' }, h(G.Icon, { name: 'bed', size: 16 }), kamers || 'Kamers ?'),
+      p.beoordeling ? h('li', { key: 'r', className: rating == null ? 'is-onbekend' : '' }, h(G.Icon, { name: 'ster', size: 16 }), rating != null ? rating : 'Beoordeling ?') : null);
+  }
+  function VerblijfKaart(p) {
+    var v = p.v, web = O.veiligeLink(v.link);
     return h('article', { className: 'rg-stay' + (p.image ? '' : ' rg-stay--noimg') },
       h('div', { className: 'rg-stay__photo' }, p.image ? h('img', { src: p.image, alt: '' }) : h(G.Icon, { name: 'bed', size: 28 }),
         h(G.StatusBadge, { status: v.status || undefined, label: O.statusLabel(v), onPhoto: !!p.image })),
       h('div', { className: 'rg-stay__body' },
         h('p', { className: 'rg-stay__place' }, p.place, ' · ', [nachtenTekst(v.nachten), v.geboekt_via && 'via ' + v.geboekt_via].filter(Boolean).join(' · ')),
         h('h4', null, web ? h('a', { href: web, target: '_blank', rel: 'noopener noreferrer' }, v.naam) : v.naam),
-        h('ul', { className: 'rg-stay__amen' },
-          kenmerk('o', 'cup', 'Ontbijt', v.ontbijt), kenmerk('z', 'pool', 'Zwembad', v.zwembad),
-          h('li', { key: 'k', className: kamers ? '' : 'is-onbekend' }, h(G.Icon, { name: 'bed', size: 16 }), kamers || 'Kamers ?'),
-          h('li', { key: 'r', className: rating == null ? 'is-onbekend' : '' }, h(G.Icon, { name: 'ster', size: 16 }), rating != null ? rating : 'Beoordeling ?')),
+        h(Kenmerken, { v: v, beoordeling: true }),
         h('p', { className: 'rg-stay__price' }, v.prijs != null ? O.euro(v.prijs) : '€ ?')));
   }
   function Slapen(p) {
@@ -1715,9 +1723,13 @@
     var metVerhalen = stops.some(function (s) { return perPlek[s.id].tonen.length > 0; });
     // Naar Dag voor dag (vanuit een hoofdstuk of "Volgend hoofdstuk"): pas scrollen als de nieuwe plek getekend is.
     var nv = React.useState(0), naarVerhaal = nv[0], setNaarVerhaal = nv[1];
-    React.useEffect(function () { if (naarVerhaal) naar('verhaal-start'); }, [naarVerhaal]);
-    function kiesVerhaal(id, spring) {
+    // Doel: de banner van de plek (begin van het hoofdstuk), of bij de wissel Dagen | Route meteen de dagen zelf, zoals
+    // Route op het plek-paneel landt (besluit gebruiker 2026-12-08).
+    var verhaalDoel = React.useRef('verhaal-start');
+    React.useEffect(function () { if (naarVerhaal) naar(verhaalDoel.current); }, [naarVerhaal]);
+    function kiesVerhaal(id, spring, doel) {
       setVerhaalPlekId(id);
+      verhaalDoel.current = doel || 'verhaal-start';
       if (spring) return setNaarVerhaal(function (n) { return n + 1; });
       var el = document.getElementById('verhaal-start');
       if (el && el.getBoundingClientRect().top < 0) naar('verhaal-start');
@@ -1749,7 +1761,7 @@
       aankomst: O.aankomstPlekken(data.verblijven), smaak: data.smaak });
     var p = { reis: r, herinnering: r.stemming === 'herinnering', stops: stops, dagen: data.dagen, route: data.route,
       verblijven: data.verblijven, budget: data.budget, activiteiten: data.activiteiten, dagverhalen: verhalen, hart: hart, foto: maakFoto(data.fotos), kiesPlek: kiesPlek,
-      naarVerhaal: metVerhalen ? function (id) { kiesVerhaal(id, true); } : null, perPlek: perPlek,
+      naarVerhaal: metVerhalen ? function (id, doel) { kiesVerhaal(id, true, doel); } : null, perPlek: perPlek,
       // Bewerken: alleen ouders; onderweg alles, vóór de reis alleen contact (besluit gebruiker 2026-10-18).
       wz: wz, bewerk: !!wz.fase, vandaag: vandaag };
     return h(FotoCtx.Provider, { value: p.foto },

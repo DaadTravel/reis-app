@@ -314,9 +314,11 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
   de periode (`O.reisPeriode`, "13 juli – 5 augustus") staat tussen kicker en titel, de regel eronder zonder periode
   (`O.startRegel(r, stops, true)`); de rit in de hoofdstukken is een label op de stippellijn (`nv-hst__ritlabel`); "Lees het
   dagverhaal" is een gevulde knop, "Bekijk in Route" een omlijnde; in beide plakbalken (`nv-plekplak`, `nv-plekbalk`) een
-  wisselknop **Dagen | Route** (`Wissel`) naar dezelfde plek in het andere onderdeel. Verblijfkaart in Slapen is eigen
+  wisselknop **Dagen | Route** (`Wissel`) naar dezelfde plek in het andere onderdeel; beide kanten landen op de inhoud
+  (Route op `plek-paneel`, Dagen op `verhaal-paneel`, niet op de banner; v56). Verblijfkaart in Slapen is eigen
   (`VerblijfKaart`, vormgeving van `G.StayCard`): kenmerk aanwezig = alleen het woord ("Ontbijt"), afwezig = doorgestreept,
-  onbekend = "Ontbijt ?"; kamers vóór de beoordeling; de naam linkt naar de site waar geboekt is (`verblijven.link`).
+  onbekend = "Ontbijt ?"; kamers vóór de beoordeling (component `Kenmerken`, ook in het blok Slapen per plek in Route,
+  daar zonder beoordeling: ontbijt, zwembad, kamers onder de periode; v56); de naam linkt naar de site waar geboekt is (`verblijven.link`).
   Praktische gegevens (`Contact`) staan als vaste velden met label (Geboekt via, Boekingscode, Adres, Telefoon, E-mail,
   Website met domeinnaam), daarna de notitie; een notitie met " · " wordt een lijstje. Het verlanglijstje in Doen is
   standaard ingeklapt ("Toon het verlanglijstje (N)"; "Wat we deden" na de reis blijft open). Het info-venster toont

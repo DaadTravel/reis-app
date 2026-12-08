@@ -506,6 +506,7 @@ button.nv-onderweg__rij:hover .nv-onderweg__route, button.nv-onderweg__rij:focus
 .nv-verblijf__naam { font-weight: 600; font-size: 16px; }
 .nv-verblijf__naam a { color: var(--lagoon); }
 .nv-verblijf__wanneer { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-muted); }
+.nv-verblijf__kenmerken { margin: var(--space-2) 0; }
 /* Contact van een rit, onder zijn rij in Onderweg (ingesprongen tot de tekst). */
 .nv-onderweg .nv-contact { margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(18px + var(--space-3)); }
 /* Activiteit met contact: de lijn onder het geheel, niet tussen rij en contact. */
