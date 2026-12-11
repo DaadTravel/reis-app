@@ -62,13 +62,7 @@ staat hier, niet verspreid in `.claude/overdracht.md`.
 
 ### Gebouwd en live (2026-10-18, v41)
 
-Gebruiker: "bouw maar alle 3". Skills per punt gekozen (steeds de
-volledige set): weer = mockup-eerst, design-check, tdd, data-steward,
-super-reiziger; noodnummers = supabase-wijziging, data-steward,
-design-check, tdd, super-reiziger; contact vóór de reis =
-supabase-wijziging, data-steward, tdd, monkey, design-check. Migraties
-`…0026` t/m `…0028` toegepast; app gecommit en gepusht als v41.
-Weer-mockup akkoord gebruiker (2026-10-18: weer onder de kop van Vandaag,
+Migraties `…0026` t/m `…0028`. Weer-mockup akkoord gebruiker (weer onder de kop van Vandaag,
 gekozen uitvalsbases en regenicoon bij ≥ 50% regendagen zijn prima).
 Reisverzekering staat in `reis.verzekeringen` (gegevens alleen in de
 database, niet hier); polisnummer is niet nodig (besluit gebruiker). Zie
@@ -153,17 +147,7 @@ Klein, geen appwerk; wacht op een besluit of signaal van de gebruiker.
 
 Geen open punten.
 
-Afgehandeld 2026-10-30: rooktest op de eigen telefoon gedaan ("lijkt te
-werken", gebruiker); Incheon-plekfoto/navraag hotel laten vallen (besluit
-gebruiker); tegel → programma scrolde soms niet: de tabrij schoof tegelijk
-vloeiend mee, wat de paginascroll kon afbreken. Nu schuift de tabrij buiten
-beeld direct en start de paginascroll pas na het tekenen van de nieuwe plek
-(v44).
-
-Afgehandeld 2026-10-18: namen per account staan er (4 leden), teksten
-Takayama/Narita akkoord, Spanje heeft het dagblok terugreis al, skills
-`super-reiziger`/`rooktest` en `tests/rooktest.md` bijgewerkt, polisnummer
-niet nodig. Foto's opruimen: de gebruiker doet het zelf, wanneer het uitkomt (script
+Foto's opruimen: de gebruiker doet het zelf, wanneer het uitkomt (script
 `bron/seed/fotos-opruimen-2026-10-18.sql`), niet op de backlog.
 
 ## Structuur
@@ -362,7 +346,7 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
   nieuw land, uit netherlandsworldwide.nl en een officiële toeristische
   bron, met `bron` en `gecontroleerd`; elke nieuwe plek krijgt `land`.
   Lezen: elk lid (ook kinderen), schrijven: bewerkers.
-- **Weer per plek** (migratie `…0028`, gebouwd 2026-10-18 als mockup).
+- **Weer per plek** (migratie `…0028`, live sinds v41).
   Per plek `stops.lat`/`lon` (de plaats of uitvalsbasis, niet het hotel)
   en `stops.klimaat` (`{tmax, tmin, regen, van, tot, jaren, punt, bron}`:
   gemiddelde over 2016–2025 voor precies de dagen van het bezoek, regen =
@@ -874,8 +858,8 @@ commit/push: de agent `code-controleur` laten meekijken.
 - Test schrijfacties naar Supabase altijd echt: een rij aanmaken/wijzigen,
   het resultaat controleren, en bij een test met bestaande data die
   netjes terugzetten naar de oorspronkelijke waarde.
-- Test beveiliging echt: niet-ingelogd, lid van een reis, en ingelogde
-  niet-deelnemer.
+- Test beveiliging echt: niet-ingelogd, bewerker, kijker (ziet wel, kan
+  niet schrijven) en ingelogde niet-lid.
 - Gebruik nooit een "verwijderen en opnieuw aanmaken"-patroon om een rij
   te verversen als er een andere tabel met ON DELETE CASCADE naar die rij
   verwijst — dat veegt gekoppelde data weg. Gebruik dan een update.

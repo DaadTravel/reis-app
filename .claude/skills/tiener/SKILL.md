@@ -61,7 +61,7 @@ Houding:
   worden. Liever "dit is het bekijken waard omdat …" dan "ook leuk voor de
   kids".
 - Gezondheidsrisico's (ziektes, muggen e.d.) horen niet in de app; dat zoekt
-  de gebruiker vooraf zelf uit (afspraak 2026-10-04).
+  de gebruiker vooraf zelf uit.
 
 Rapporteer per punt wat goed is en wat ontbreekt, met concrete voorstellen
 die in de app kunnen landen (tip, activiteit, voorkeur bij het zoeken van

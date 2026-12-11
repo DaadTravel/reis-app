@@ -9,8 +9,8 @@ Bij elke visuele wijziging:
 
 1. Kleuren — nooit hardgecodeerde hex-waarden. Altijd de bestaande 
    CSS-variabelen van de app gebruiken, en controleren dat het resultaat 
-   in alle kleurthema's van de app (minstens licht en donker; zie de 
-   actuele lijst in CLAUDE.md) goed leesbaar en onderscheidend blijft — 
+   in elk kleurthema dat CLAUDE.md (bij `thema.css`) als actief noemt 
+   goed leesbaar en onderscheidend blijft — 
    met name of twee elementen die apart moeten blijven (bijv. twee 
    verschillende betekenissen of statussen) niet in een van de thema's 
    toevallig samenvallen.

@@ -53,9 +53,8 @@ van de systeemklok/willekeur tenzij die zelf gemockt is), Self-validating
 Timely (vóór de productiecode, niet erna).
 
 ## Waar dit wel en niet op van toepassing is in dit project
-Dit is een vanilla HTML/CSS/JS-app zonder build-stap en zonder testrunner
-(geen Node beschikbaar op deze machine — controleer dat aan het begin van
-een sessie met `command -v node`, ga niet uit van eerdere sessies).
+Dit is een vanilla HTML/CSS/JS-app zonder build-stap en zonder testrunner.
+Node is er mogelijk niet: controleer dat met `command -v node`.
 Klassieke TDD leunt op een snelle, geautomatiseerde testrunner; die is er
 hier niet, dus:
 
@@ -71,7 +70,7 @@ hier niet, dus:
   app en zou meer overhead kosten dan het oplevert.
 
 ### Hoe een test hier concreet draait
-Geen Node, dus een test is een klein, expliciet assertion-scriptje dat in
+Zonder Node is een test een klein, expliciet assertion-scriptje dat in
 de echte browser loopt (via de Chrome-automatiseringstools die toch al
 gebruikt worden om dit project te testen) — geen `assert`-library nodig,
 een simpele vergelijking + duidelijke pass/fail-melding volstaat:

@@ -22,8 +22,9 @@ Bij elke wijziging die de database raakt:
    - Elke nieuwe tabel krijgt in dezelfde migratie `enable row level
      security` én policies. Een tabel zonder policies is geen "later
      regelen".
-   - Policies zijn gebaseerd op `auth.uid()` en lidmaatschap van een reis
-     (alleen eigen of met jou gedeelde reizen). Nooit `using (true)` en
+   - Policies zijn gebaseerd op `auth.uid()` en lidmaatschap via
+     `reis.leden` (één gezin: een lid ziet alle reizen, wie geen lid is
+     ziet niets; schrijven alleen als `bewerker`). Nooit `using (true)` en
      nooit rechten voor de rol `anon`.
    - Een `security definer`-functie alleen als het echt nodig is (bijv.
      om recursie in policies te voorkomen), altijd met
@@ -31,8 +32,9 @@ Bij elke wijziging die de database raakt:
    - Draai na elke wijziging `get_advisors` (security én performance) en
      los meldingen over `reis` op vóór je verdergaat.
 4. **Bewijs dat de beveiliging werkt**, niet alleen dat hij bestaat: test
-   als niet-ingelogd (moet niets zien), als lid van de reis (moet wel
-   zien/schrijven), en als ingelogde niet-deelnemer (moet niets zien).
+   als niet-ingelogd (moet niets zien), als bewerker (moet zien en
+   schrijven), als kijker (moet zien, niet schrijven) en als ingelogde
+   niet-lid (moet niets zien).
 5. Valideer gewijzigde bestanden op syntaxfouten. Controleer eerst met
    `command -v node` of Node op deze machine staat — neem dat nooit aan
    op basis van een eerdere sessie. Staat het er wel, gebruik `node --check`

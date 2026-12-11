@@ -8,7 +8,7 @@ description: Gebruik dit wanneer een nieuw idee, scherm, of functionaliteit
 
 Bij het maken van een mockup, in deze volgorde:
 
-1. Bouw ALTIJD met de echte, bestaande CSS en kleurvariabelen van 
+1. Bouw met de echte, bestaande CSS en kleurvariabelen van 
    de app — nooit een generieke of losse stijl verzinnen. Haal eerst de 
    actuele CSS-variabelen op als daar twijfel over is.
 2. Zorg dat interactieve elementen (knoppen, keuzes, wisselacties) ook 
