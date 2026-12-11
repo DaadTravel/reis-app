@@ -314,8 +314,7 @@ Werk deze lijst bij zodra er echte bestanden bijkomen.
   inhoud met Route); Overzicht = grote hoofdstukken (polaroid om en om, korte zin als citaat, de rit als
   stippellijn ertussen, "Bekijk in Route" per hoofdstuk) **in plaats van de tegels**; een compacte dag toont
   wél de ritregel (rijdag) en de activiteiten met hartjes; uitgelichte dagen mogen ruim (inspiratie gaat
-  voor; de echte planning volgt later). **Live pas als fase 5 klaar is:** fase 3 en 4 lokaal bouwen en
-  committen, niet pushen (een push staat meteen op de telefoons). `reis.dagverhalen`: één rij per "dag N van een plek" (`dag_in_plek`,
+  voor; de echte planning volgt later). `reis.dagverhalen`: één rij per "dag N van een plek" (`dag_in_plek`,
   1 = aankomstdag; uniek per plek), met `titel`, `logistiek` (alleen een dag zonder rit: een rijdag krijgt
   zijn regel uit `route_punten`), `verhaal`, `tips` (max. 2), `foto_id`, `uitgelicht` en `status`
   (`concept`/`akkoord`). **Niet opgeslagen, want afleidbaar:** datum (aankomst bij de plek + N − 1, dus het
