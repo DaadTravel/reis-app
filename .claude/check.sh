@@ -19,17 +19,29 @@ meld() { echo "✗ $*"; fout=1; }
 goed() { echo "✓ $*"; }
 
 # --- 1. CACHE-versie -----------------------------------------------------
-basis="$(git rev-parse -q --verify '@{u}' 2>/dev/null || git rev-parse HEAD)"
-gewijzigd="$( { git diff --name-only "$basis"; git ls-files --others --exclude-standard; } | sort -u )"
+# Basis = het splitsingspunt met wat gepusht is (niet de tip: die kan voorlopen).
+basis=""
+for b in '@{u}' origin/main origin/master; do
+  basis="$(git merge-base HEAD "$b" 2>/dev/null)" && [ -n "$basis" ] && break
+done
+if [ -z "$basis" ]; then
+  meld "Geen upstream of origin/main gevonden: kan niet bepalen wat er sinds de laatste push gewijzigd is."
+  exit 1
+fi
+gewijzigd="$( { git -c core.quotepath=off diff --name-only "$basis"; git -c core.quotepath=off ls-files --others --exclude-standard; } | sort -u )"
 # Geen app-bestanden: documentatie, tests, migraties en Claude-instructies.
-app="$(printf '%s\n' "$gewijzigd" | grep -vE '^(tests/|supabase/|\.claude/|\.github/)|\.md$|^\.gitignore$|^$' || true)"
+app="$(printf '%s\n' "$gewijzigd" | grep -vE '^(tests/|supabase/|\.claude/|\.github/)|\.md$|^\.git(ignore|attributes)$|^$' || true)"
 if [ -n "$app" ]; then
-  oud="$(git show "$basis:sw.js" 2>/dev/null | grep -m1 'const CACHE')"
-  nieuw="$(grep -m1 'const CACHE' sw.js)"
-  if [ "$oud" = "$nieuw" ]; then
-    meld "App-bestanden gewijzigd ($(echo $app | tr '\n' ' ')) maar CACHE in sw.js is niet opgehoogd (nog steeds: $nieuw)."
+  oud="$(git show "$basis:sw.js" 2>/dev/null | tr -d '\r' | grep -m1 'const CACHE')"
+  nieuw="$(tr -d '\r' < sw.js | grep -m1 'const CACHE')"
+  oudnr="$(printf '%s' "$oud" | grep -oE '[0-9]+' | tail -1)"
+  nieuwnr="$(printf '%s' "$nieuw" | grep -oE '[0-9]+' | tail -1)"
+  if [ -z "$oudnr" ] || [ -z "$nieuwnr" ]; then
+    meld "Versienummer in CACHE niet te lezen (oud: '$oud', nieuw: '$nieuw')."
+  elif [ "$nieuwnr" -le "$oudnr" ]; then
+    meld "App-bestanden gewijzigd ($(echo $app | tr '\n' ' ')) maar CACHE in sw.js is niet opgehoogd (was v$oudnr, nu v$nieuwnr)."
   else
-    goed "CACHE opgehoogd: ${oud#*= } → ${nieuw#*= }"
+    goed "CACHE opgehoogd: v$oudnr → v$nieuwnr"
   fi
 else
   goed "Geen app-bestanden gewijzigd, CACHE hoeft niet omhoog."
@@ -51,8 +63,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 winpad() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi; }
 url() { echo "file:///$(winpad "$1" | sed 's#^/##')"; }
+# Elke pagina krijgt hooguit 60 s; een vastgelopen test laat de hook zo niet hangen.
 dom() {
-  "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check \
+  timeout 60 "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check \
     --user-data-dir="$(winpad "$tmp/profiel")" --allow-file-access-from-files \
     --virtual-time-budget=15000 --dump-dom "$1" 2>/dev/null
 }
@@ -91,7 +104,7 @@ case "$som" in
   *geslaagd\ ✓*) goed "Tests: $som" ;;
   *mislukt*) meld "Tests: $som"
              printf '%s' "$html" | grep -o '<li class="fout">[^<]*' | sed 's/<li class="fout">/    /' | head -20 ;;
-  *) meld "Tests liepen niet (uitslag: '${som:-leeg}'). Geen internet voor React van cdnjs, of een laadfout in opmaak.js / ds/bundle.js." ;;
+  *) meld "Tests liepen niet (uitslag: '${som:-leeg}'). Geen internet voor React van cdnjs, een test die vastliep (> 60 s), of een laadfout in opmaak.js / ds/bundle.js." ;;
 esac
 
 exit $fout
