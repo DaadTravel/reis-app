@@ -36,7 +36,8 @@ Loop langs:
 5. Scheiding met andere apps — blijft alles binnen schema `reis`? Niets
    van de reis-app mag in `public` (koffie/sport) terechtkomen of daarvan
    afhankelijk worden.
-6. Documentatie-drift — staat dit veld/deze tabel benoemd in CLAUDE.md of
+6. Documentatie-drift — staat dit veld/deze tabel benoemd in
+   docs/reisinhoud.md, docs/schermen.md, CLAUDE.md of
    relevante code-comments, zodat een volgende sessie het niet per ongeluk
    opnieuw uitvindt?
 

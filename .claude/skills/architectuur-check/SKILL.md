@@ -21,7 +21,7 @@ wijzigen. Loop langs:
 5. Consistentie — gebruiken nieuwe schermen dezelfde thema-variabelen 
    (kleuren, lettertype) als de rest van de app, of staan er losse, 
    hardgecodeerde waarden?
-6. Documentatie-drift — kloppen CLAUDE.md en README.md nog met de 
+6. Documentatie-drift — kloppen CLAUDE.md, docs/ en README.md nog met de 
    werkelijke situatie? Controleer met name hosting en deploy-methode, 
    en of de bestandenlijst nog overeenkomt met wat er echt in de repo 
    staat (nieuwe bestanden die niet genoemd worden, of genoemde 

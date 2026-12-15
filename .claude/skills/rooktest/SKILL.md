@@ -29,8 +29,8 @@ Zeg dat in één zin vóór je begint, en rapporteer daarna gescheiden:
   tabblad(en) en server na afloop.
 - Handige parameters (alleen lokaal): `?als=test-ouder` / `test-ouder2`
   (bewerker) of `test-tiener` / `test-tiener2` (kijker), `&reis=<slug>`,
-  `&vandaag=JJJJ-MM-DD` (tijdreis, bijv. `reis=europa&vandaag=2026-07-18`
-  voor Vandaag), `&nepweer=1` (verzonnen weersverwachting), `&noodfout`,
+  `&vandaag=JJJJ-MM-DD` (tijdreis voor Vandaag; een werkend voorbeeld met
+  slug en datum staat in `.claude/overdracht.md`), `&nepweer=1` (verzonnen weersverwachting), `&noodfout`,
   `&geenverzekering`, `&geenhartjes`, `&fotofout`, `&sw=1` (stub in de
   service worker, test de echte cachelogica). Telefoonformaat:
   `bron/apptest/telefoon-shot.html` (390×844 en 844×390) in headless Chrome.

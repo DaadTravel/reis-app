@@ -49,10 +49,10 @@
   test('dagLabel: juni voluit', 'ma 10 juni', function () { return O.dagLabel('2030-06-10'); });
   // Periode bij een plek zoals bij een hotel (besluit gebruiker 2026-10-07): aankomst t/m vertrekdag (de dag na de
   // laatste dag daar) en het aantal nachten, per bezoek uit de dag-rij (datum_van/datum_tot).
-  test('plekPeriode: meerdere dagen', 'wo 14 – di 20 juli · 6 nachten', function () { return O.plekPeriode('2027-07-14', '2027-07-19'); });
-  test('plekPeriode: één nacht (geen tot)', 'do 5 – vr 6 aug · 1 nacht', function () { return O.plekPeriode('2027-08-05', null); });
-  test('plekPeriode: over de maandgrens', 'vr 30 juli – do 5 aug · 6 nachten', function () { return O.plekPeriode('2027-07-30', '2027-08-04'); });
-  test('plekPeriode: tot vóór van of onzin → alleen de dag', ['wo 14 juli', ''], function () { return [O.plekPeriode('2027-07-14', '2027-07-10'), O.plekPeriode('onzin', null)]; });
+  test('plekPeriode: meerdere dagen', 'do 8 – ma 12 mei · 4 nachten', function () { return O.plekPeriode('2031-05-08', '2031-05-11'); });
+  test('plekPeriode: één nacht (geen tot)', 'do 5 – vr 6 juni · 1 nacht', function () { return O.plekPeriode('2031-06-05', null); });
+  test('plekPeriode: over de maandgrens', 'vr 30 mei – do 5 juni · 6 nachten', function () { return O.plekPeriode('2031-05-30', '2031-06-04'); });
+  test('plekPeriode: tot vóór van of onzin → alleen de dag', ['wo 14 mei', ''], function () { return [O.plekPeriode('2031-05-14', '2031-05-10'), O.plekPeriode('onzin', null)]; });
   test('dagLabel: juli voluit', 'ma 1 juli', function () { return O.dagLabel('2030-07-01'); });
   test('dagLabel: maart is mrt', 'vr 1 mrt', function () { return O.dagLabel('2030-03-01'); });
   test('dagLabel: schrikkeldag', 'zo 29 feb', function () { return O.dagLabel('2032-02-29'); });
@@ -189,8 +189,8 @@
 
   // Feiten van een reis (besluit gebruiker 2026-10-02): periode uit de reisdatums, route-km opgeteld
   // uit de autoritten, gereden km (achteraf van de teller) apart. Verzonnen waarden.
-  test('periodeKort: over twee maanden', '13 jul – 5 aug', function () { return O.periodeKort('2030-07-13', '2030-08-05'); });
-  test('periodeKort: binnen één maand', '7 – 30 jul', function () { return O.periodeKort('2030-07-07', '2030-07-30'); });
+  test('periodeKort: over twee maanden', '20 mei – 8 jun', function () { return O.periodeKort('2030-05-20', '2030-06-08'); });
+  test('periodeKort: binnen één maand', '3 – 12 mei', function () { return O.periodeKort('2030-05-03', '2030-05-12'); });
   test('routeKm: som van de autoritten, andere ritten tellen niet', 650, function () {
     return O.routeKm([{ leg_vervoer: 'car', leg_km: 400 }, { leg_vervoer: 'plane', leg_km: 900 }, { leg_vervoer: 'car', leg_km: 250 }, { leg_vervoer: null, leg_km: null }]);
   });
@@ -199,11 +199,11 @@
   });
   test('routeKm: geen autoritten → undefined', undefined, function () { return O.routeKm([{ leg_vervoer: 'plane', leg_km: 900 }]); });
   var auto = [{ leg_vervoer: 'car', leg_km: 1200 }, { leg_vervoer: 'car', leg_km: 800 }];
-  test('reisFeiten: periode uit de datums vervangt de kalendertekst', [['calendar', '13 jul – 5 aug'], ['sun', 'warm']], function () {
-    return O.reisFeiten({ start_datum: '2030-07-13', eind_datum: '2030-08-05', feiten: [['calendar', '~3 weken'], ['sun', 'warm']] }, []);
+  test('reisFeiten: periode uit de datums vervangt de kalendertekst', [['calendar', '20 mei – 8 jun'], ['sun', 'warm']], function () {
+    return O.reisFeiten({ start_datum: '2030-05-20', eind_datum: '2030-06-08', feiten: [['calendar', '~3 weken'], ['sun', 'warm']] }, []);
   });
-  test('reisFeiten: zonder kalenderfeit maar met datums komt de periode vooraan', [['calendar', '7 – 30 jul'], ['plane', 'retour']], function () {
-    return O.reisFeiten({ start_datum: '2030-07-07', eind_datum: '2030-07-30', feiten: [['plane', 'retour']] }, []);
+  test('reisFeiten: zonder kalenderfeit maar met datums komt de periode vooraan', [['calendar', '3 – 12 mei'], ['plane', 'retour']], function () {
+    return O.reisFeiten({ start_datum: '2030-05-03', eind_datum: '2030-05-12', feiten: [['plane', 'retour']] }, []);
   });
   test('reisFeiten: zonder datums blijft de kalendertekst', [['calendar', '~3 weken']], function () {
     return O.reisFeiten({ feiten: [['calendar', '~3 weken']] }, []);
@@ -291,7 +291,7 @@
   test('opVerlanglijst: geen hartjes → alleen geboekt', ['g1'], function () { return O.opVerlanglijst(actS, []).map(function (a) { return a.id; }); });
   // Vergelijkingstabel voor de beheerder: per reis de kerngegevens naast elkaar.
   var reizenV = [
-    { id: 'r1', slug: 'a', titel: 'A', stemming: 'voorpret', kaart_status_label: 'Optie · nog niet gekozen', start_datum: '2027-07-13', eind_datum: '2027-08-04', nachten: 21 },
+    { id: 'r1', slug: 'a', titel: 'A', stemming: 'voorpret', kaart_status_label: 'Optie · nog niet gekozen', start_datum: '2031-06-03', eind_datum: '2031-06-25', nachten: 21 },
     { id: 'r2', slug: 'b', titel: 'B', stemming: 'herinnering', kaart_status_label: 'Afgerond', start_datum: null, eind_datum: null, nachten: null }];
   var dV = {
     budget: [{ reis_id: 'r1', label: 'Vlucht', totaal: 5000 }, { reis_id: 'r1', label: 'Verblijf (schatting)', totaal: '3000' }, { reis_id: 'r2', label: 'Verblijf', totaal: null }],
@@ -305,24 +305,24 @@
     var x = O.vergelijk(reizenV, dV)[0];
     return { status: x.status, dagen: x.dagen, nachten: x.nachten, plekken: x.plekken, erheen: x.erheen, totaal: x.totaal, onbekend: x.onbekend, schatting: x.schatting, perNacht: x.perNacht, tiener: x.tiener, volwassene: x.volwassene };
   });
-  test('vergelijk: reistijd erheen en weer', { erheenMin: 810, erheenBenadering: true, weer: '31–34°C' }, function () {
-    var r = Object.assign({}, reizenV[0], { feiten: [['plane', 'retour Tokyo'], ['sun', '31–34°C']] });
+  test('vergelijk: reistijd erheen en weer', { erheenMin: 810, erheenBenadering: true, weer: '20–24°C' }, function () {
+    var r = Object.assign({}, reizenV[0], { feiten: [['plane', 'retour Verrestad'], ['sun', '20–24°C']] });
     var d = Object.assign({}, dV, { route: [{ reis_id: 'r1', volgorde: 2, leg_vervoer: 'plane', leg_minuten: 810, leg_benadering: true }] });
     var x = O.vergelijk([r], d)[0];
     return { erheenMin: x.erheenMin, erheenBenadering: x.erheenBenadering, weer: x.weer };
   });
-  test('vergelijk: roadtrip telt de rijdagen tot de eerste plek met 3+ nachten', { erheenMin: 1054, erheenDagen: 3 }, function () {
+  test('vergelijk: roadtrip telt de rijdagen tot de eerste plek met 3+ nachten', { erheenMin: 1060, erheenDagen: 3 }, function () {
     var d = Object.assign({}, dV, { route: [
       { reis_id: 'r1', volgorde: 1, leg_vervoer: null, nachten: null },
-      { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: 255, nachten: 2 },
-      { reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 479, nachten: 1 },
-      { reis_id: 'r1', volgorde: 4, leg_vervoer: 'car', leg_minuten: 320, nachten: 5 },
+      { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: 260, nachten: 2 },
+      { reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 470, nachten: 1 },
+      { reis_id: 'r1', volgorde: 4, leg_vervoer: 'car', leg_minuten: 330, nachten: 5 },
       { reis_id: 'r1', volgorde: 5, leg_vervoer: 'car', leg_minuten: 120, nachten: 5 }] });
     var x = O.vergelijk(reizenV, d)[0];
     return { erheenMin: x.erheenMin, erheenDagen: x.erheenDagen };
   });
   test('vergelijk: roadtrip met een rit zonder tijd → onbekend', null, function () {
-    var d = Object.assign({}, dV, { route: [{ reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 479, nachten: 1 }, { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: null, nachten: 4 }] });
+    var d = Object.assign({}, dV, { route: [{ reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 470, nachten: 1 }, { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: null, nachten: 4 }] });
     return O.vergelijk(reizenV, d)[0].erheenMin;
   });
   test('vergelijk: eerste rit nog niet gekozen → erheen onbekend', { erheen: null, erheenMin: null }, function () {
@@ -331,11 +331,11 @@
     return { erheen: x.erheen, erheenMin: x.erheenMin };
   });
   test('vergelijk: roadtrip zonder plek met 3+ nachten → onbekend', null, function () {
-    var d = Object.assign({}, dV, { route: [{ reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 479, nachten: 1 }, { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: 400, nachten: null }] });
+    var d = Object.assign({}, dV, { route: [{ reis_id: 'r1', volgorde: 2, leg_vervoer: 'car', leg_minuten: 470, nachten: 1 }, { reis_id: 'r1', volgorde: 3, leg_vervoer: 'car', leg_minuten: 400, nachten: null }] });
     return O.vergelijk(reizenV, d)[0].erheenMin;
   });
   test('vergelijk: rare data → onbekend, geen NaN', { totaal: 5000, onbekend: true, weer: null, dagen: null }, function () {
-    var r = Object.assign({}, reizenV[0], { feiten: [['sun', { x: 1 }]], start_datum: '2027-08-04', eind_datum: '2027-07-13' });
+    var r = Object.assign({}, reizenV[0], { feiten: [['sun', { x: 1 }]], start_datum: '2031-06-25', eind_datum: '2031-06-03' });
     var d = Object.assign({}, dV, { budget: [{ reis_id: 'r1', label: 'a', totaal: 5000 }, { reis_id: 'r1', label: 'b', totaal: 'abc' }] });
     var x = O.vergelijk([r], d)[0];
     return { totaal: x.totaal, onbekend: x.onbekend, weer: x.weer, dagen: x.dagen };
@@ -375,52 +375,52 @@
 
   // ===== Onderweg: datum van vandaag, actieve reis en het dagoverzicht (2026-10-04) =====
   // "Vandaag" = de datum op de klok van de telefoon, in de tijdzone waar je bent (tijdzone meegeven in tests).
-  var nachtUtc = new Date(Date.UTC(2027, 6, 13, 20, 30)); // 22:30 in Amsterdam, 05:30 de volgende dag in Tokio
-  test('datumIn: Amsterdam, laat op de avond', '2027-07-13', function () { return O.datumIn(nachtUtc, 'Europe/Amsterdam'); });
-  test('datumIn: Tokio, al de volgende ochtend', '2027-07-14', function () { return O.datumIn(nachtUtc, 'Asia/Tokyo'); });
-  test('datumIn: Seoul net na middernacht', '2027-07-15', function () { return O.datumIn(new Date(Date.UTC(2027, 6, 14, 15, 1)), 'Asia/Seoul'); });
-  test('datumIn: Seoul net vóór middernacht', '2027-07-14', function () { return O.datumIn(new Date(Date.UTC(2027, 6, 14, 14, 59)), 'Asia/Seoul'); });
+  var nachtUtc = new Date(Date.UTC(2031, 4, 13, 20, 30)); // 22:30 in Amsterdam, 05:30 de volgende dag in Tokio
+  test('datumIn: Amsterdam, laat op de avond', '2031-05-13', function () { return O.datumIn(nachtUtc, 'Europe/Amsterdam'); });
+  test('datumIn: Tokio, al de volgende ochtend', '2031-05-14', function () { return O.datumIn(nachtUtc, 'Asia/Tokyo'); });
+  test('datumIn: Seoul net na middernacht', '2031-05-15', function () { return O.datumIn(new Date(Date.UTC(2031, 4, 14, 15, 1)), 'Asia/Seoul'); });
+  test('datumIn: Seoul net vóór middernacht', '2031-05-14', function () { return O.datumIn(new Date(Date.UTC(2031, 4, 14, 14, 59)), 'Asia/Seoul'); });
   test('datumIn: jaarwisseling in Bangkok', '2026-01-01', function () { return O.datumIn(new Date(Date.UTC(2025, 11, 31, 17, 0)), 'Asia/Bangkok'); });
   test('datumIn: ongeldige datum → null', null, function () { return O.datumIn(new Date('x'), 'Europe/Amsterdam'); });
   test('datumIn: onbekende tijdzone → tijdzone van het toestel', true, function () { return /^\d{4}-\d\d-\d\d$/.test(O.datumIn(nachtUtc, 'Geen/Zone')); });
   test('plusDagen: over de maandgrens', '2026-08-01', function () { return O.plusDagen('2026-07-31', 1); });
-  test('plusDagen: terug', '2026-07-06', function () { return O.plusDagen('2026-07-07', -1); });
+  test('plusDagen: terug', '2031-05-02', function () { return O.plusDagen('2031-05-03', -1); });
 
   // Actieve reis: gekozen (geboekt/betaald), van de dag vóór vertrek t/m de dag van thuiskomst.
   var reizenA = [
-    { id: 'idee', status: 'voorstel', start_datum: '2026-07-07', eind_datum: '2026-07-30' },
-    { id: 'eu', status: 'betaald', start_datum: '2026-07-07', eind_datum: '2026-07-30' },
-    { id: 'later', status: 'geboekt', start_datum: '2026-08-10', eind_datum: '2026-08-20' }];
+    { id: 'idee', status: 'voorstel', start_datum: '2031-05-03', eind_datum: '2031-05-26' },
+    { id: 'eu', status: 'betaald', start_datum: '2031-05-03', eind_datum: '2031-05-26' },
+    { id: 'later', status: 'geboekt', start_datum: '2031-06-06', eind_datum: '2031-06-16' }];
   var actief = function (d) { var a = O.actieveReis(reizenA, d); return a && [a.reis.id, a.dagNr, a.dagen]; };
-  test('actieveReis: dag vóór vertrek = dag 0', ['eu', 0, 24], function () { return actief('2026-07-06'); });
-  test('actieveReis: eerste dag', ['eu', 1, 24], function () { return actief('2026-07-07'); });
-  test('actieveReis: dag van thuiskomst', ['eu', 24, 24], function () { return actief('2026-07-30'); });
-  test('actieveReis: dag erna niet meer', null, function () { return actief('2026-07-31'); });
-  test('actieveReis: twee dagen ervoor nog niet', null, function () { return actief('2026-07-05'); });
-  test('actieveReis: een idee wordt nooit actief', null, function () { return O.actieveReis([reizenA[0]], '2026-07-10'); });
-  test('actieveReis: zonder datums niet', null, function () { return O.actieveReis([{ id: 'x', status: 'betaald', start_datum: null, eind_datum: null }], '2026-07-10'); });
+  test('actieveReis: dag vóór vertrek = dag 0', ['eu', 0, 24], function () { return actief('2031-05-02'); });
+  test('actieveReis: eerste dag', ['eu', 1, 24], function () { return actief('2031-05-03'); });
+  test('actieveReis: dag van thuiskomst', ['eu', 24, 24], function () { return actief('2031-05-26'); });
+  test('actieveReis: dag erna niet meer', null, function () { return actief('2031-05-27'); });
+  test('actieveReis: twee dagen ervoor nog niet', null, function () { return actief('2031-05-01'); });
+  test('actieveReis: een idee wordt nooit actief', null, function () { return O.actieveReis([reizenA[0]], '2031-05-06'); });
+  test('actieveReis: zonder datums niet', null, function () { return O.actieveReis([{ id: 'x', status: 'betaald', start_datum: null, eind_datum: null }], '2031-05-06'); });
   test('actieveReis: overlap → de reis die het eerst begint', 'eu', function () {
-    return O.actieveReis([reizenA[2], reizenA[1], { id: 'mid', status: 'geboekt', start_datum: '2026-07-20', eind_datum: '2026-07-25' }], '2026-07-21').reis.id;
+    return O.actieveReis([reizenA[2], reizenA[1], { id: 'mid', status: 'geboekt', start_datum: '2031-05-16', eind_datum: '2031-05-21' }], '2031-05-17').reis.id;
   });
 
   // Dagoverzicht: modelreis met een autorit, een rustdag, een wisseldag, een nachtvlucht en een thuisreis.
   var dagReis = {
-    reis: { id: 'eu', start_datum: '2026-07-07', eind_datum: '2026-07-12' },
-    stops: [{ id: 's1', naam: 'Nesselwang' }, { id: 's2', naam: 'Corvara' }, { id: 's3', naam: 'Bangkok' }],
+    reis: { id: 'eu', start_datum: '2031-05-03', eind_datum: '2031-05-08' },
+    stops: [{ id: 's1', naam: 'Dennendal' }, { id: 's2', naam: 'Bergdorp' }, { id: 's3', naam: 'Verrestad' }],
     route: [
-      { id: 'p0', volgorde: 1, naam: 'Purmerend', leg_vervoer: null },
-      { id: 'p1', volgorde: 2, naam: 'Nesselwang', stop_id: 's1', leg_vervoer: 'car', leg_datum: '2026-07-07', leg_vertrek: '06:00:00' },
-      { id: 'p2', volgorde: 3, naam: 'Corvara', stop_id: 's2', leg_vervoer: 'car', leg_datum: '2026-07-08' },
-      { id: 'p3', volgorde: 4, naam: 'Bangkok', stop_id: 's3', leg_vervoer: 'plane', leg_datum: '2026-07-10', leg_vertrek: '21:40:00', leg_aankomst: '13:55:00', leg_aankomst_dagen: 1 },
-      { id: 'p4', volgorde: 5, naam: 'Purmerend', leg_vervoer: 'plane', leg_datum: '2026-07-12', leg_vertrek: '12:25:00' }],
+      { id: 'p0', volgorde: 1, naam: 'Thuis', leg_vervoer: null },
+      { id: 'p1', volgorde: 2, naam: 'Dennendal', stop_id: 's1', leg_vervoer: 'car', leg_datum: '2031-05-03', leg_vertrek: '06:00:00' },
+      { id: 'p2', volgorde: 3, naam: 'Bergdorp', stop_id: 's2', leg_vervoer: 'car', leg_datum: '2031-05-04' },
+      { id: 'p3', volgorde: 4, naam: 'Verrestad', stop_id: 's3', leg_vervoer: 'plane', leg_datum: '2031-05-06', leg_vertrek: '20:15:00', leg_aankomst: '11:30:00', leg_aankomst_dagen: 1 },
+      { id: 'p4', volgorde: 5, naam: 'Thuis', leg_vervoer: 'plane', leg_datum: '2031-05-08', leg_vertrek: '14:10:00' }],
     verblijven: [
-      { id: 'v1', naam: 'Alpenrose', stop_id: 's1', inchecken: '2026-07-07', uitchecken: '2026-07-08', status: 'betaald' },
-      { id: 'v2', naam: 'Lavara', stop_id: 's2', inchecken: '2026-07-08', uitchecken: '2026-07-10', status: 'betaald' },
-      { id: 'vx', naam: 'Optie die het niet werd', stop_id: 's2', inchecken: '2026-07-08', uitchecken: '2026-07-10', status: 'optie' },
-      { id: 'v3', naam: 'Hotel BKK', stop_id: 's3', inchecken: '2026-07-11', uitchecken: '2026-07-12', status: 'betaald' }],
+      { id: 'v1', naam: 'Sparrenzicht', stop_id: 's1', inchecken: '2031-05-03', uitchecken: '2031-05-04', status: 'betaald' },
+      { id: 'v2', naam: 'Bergzicht', stop_id: 's2', inchecken: '2031-05-04', uitchecken: '2031-05-06', status: 'betaald' },
+      { id: 'vx', naam: 'Optie die het niet werd', stop_id: 's2', inchecken: '2031-05-04', uitchecken: '2031-05-06', status: 'optie' },
+      { id: 'v3', naam: 'Hotel Stadzicht', stop_id: 's3', inchecken: '2031-05-07', uitchecken: '2031-05-08', status: 'betaald' }],
     activiteiten: [
-      { id: 'a1', naam: 'Kabelbaan', stop_id: 's2', datum: '2026-07-08', begin_tijd: '14:00:00', status: 'betaald' },
-      { id: 'a0', naam: 'Ontbijt op de berg', stop_id: 's2', datum: '2026-07-08', begin_tijd: '08:00:00', status: 'betaald' },
+      { id: 'a1', naam: 'Kabelbaan', stop_id: 's2', datum: '2031-05-04', begin_tijd: '14:00:00', status: 'betaald' },
+      { id: 'a0', naam: 'Ontbijt op de berg', stop_id: 's2', datum: '2031-05-04', begin_tijd: '08:00:00', status: 'betaald' },
       { id: 'i1', naam: 'Meer', stop_id: 's2', status: 'voorstel', volgorde: 1 },
       { id: 'i2', naam: 'Hut', stop_id: 's2', status: 'voorstel', volgorde: 2 },
       { id: 'i3', naam: 'Tunnels', stop_id: 's2', status: 'voorstel', volgorde: 3 },
@@ -429,64 +429,64 @@
     hartjes: [{ user_id: 'u1', activiteit_id: 'i3' }, { user_id: 'u2', activiteit_id: 'i3' }, { user_id: 'u1', activiteit_id: 'i4' }] };
   var dag = function (d) { return O.dagOverzicht(dagReis, d); };
   var ritTekst = function (r) { return [r.van, r.naar, r.vertrek, r.aankomst ? 'aankomst' : ''].join('|'); };
-  test('dag: vóór vertrek: thuis, morgen de eerste rit', { dagNr: 0, plek: null, slapen: null, morgen: ['Purmerend|Nesselwang|06:00|'] }, function () {
-    var x = dag('2026-07-06'); return { dagNr: x.dagNr, plek: x.plek, slapen: x.slapen, morgen: x.morgen.routes.map(ritTekst) };
+  test('dag: vóór vertrek: thuis, morgen de eerste rit', { dagNr: 0, plek: null, slapen: null, morgen: ['Thuis|Dennendal|06:00|'] }, function () {
+    var x = dag('2031-05-02'); return { dagNr: x.dagNr, plek: x.plek, slapen: x.slapen, morgen: x.morgen.routes.map(ritTekst) };
   });
-  test('dag 1: rit met vertrektijd, slapen nacht 1 van 1', { dagNr: 1, plek: 'Nesselwang', routes: ['Purmerend|Nesselwang|06:00|'], slapen: 'Alpenrose', nacht: [1, 1] }, function () {
-    var x = dag('2026-07-07'); return { dagNr: x.dagNr, plek: x.plek, routes: x.routes.map(ritTekst), slapen: x.slapen.naam, nacht: [x.nachtNr, x.nachtenHier] };
+  test('dag 1: rit met vertrektijd, slapen nacht 1 van 1', { dagNr: 1, plek: 'Dennendal', routes: ['Thuis|Dennendal|06:00|'], slapen: 'Sparrenzicht', nacht: [1, 1] }, function () {
+    var x = dag('2031-05-03'); return { dagNr: x.dagNr, plek: x.plek, routes: x.routes.map(ritTekst), slapen: x.slapen.naam, nacht: [x.nachtNr, x.nachtenHier] };
   });
-  test('dag 1: morgen uitchecken en verder rijden', { uitchecken: 'Alpenrose', routes: ['Nesselwang|Corvara|~09:00|'] }, function () {
-    var m = dag('2026-07-07').morgen; return { uitchecken: m.uitchecken && m.uitchecken.naam, routes: m.routes.map(ritTekst) };
+  test('dag 1: morgen uitchecken en verder rijden', { uitchecken: 'Sparrenzicht', routes: ['Dennendal|Bergdorp|~09:00|'] }, function () {
+    var m = dag('2031-05-03').morgen; return { uitchecken: m.uitchecken && m.uitchecken.naam, routes: m.routes.map(ritTekst) };
   });
-  test('wisseldag: autorit zonder tijd = ~09:00 (gewoonte), het geboekte verblijf, activiteiten op tijd', { routes: ['Nesselwang|Corvara|~09:00|'], slapen: 'Lavara', acts: ['a0', 'a1'], ideeen: [] }, function () {
-    var x = dag('2026-07-08'); return { routes: x.routes.map(ritTekst), slapen: x.slapen.naam, acts: x.activiteiten.map(function (a) { return a.id; }), ideeen: x.ideeen.map(function (a) { return a.id; }) };
+  test('wisseldag: autorit zonder tijd = ~09:00 (gewoonte), het geboekte verblijf, activiteiten op tijd', { routes: ['Dennendal|Bergdorp|~09:00|'], slapen: 'Bergzicht', acts: ['a0', 'a1'], ideeen: [] }, function () {
+    var x = dag('2031-05-04'); return { routes: x.routes.map(ritTekst), slapen: x.slapen.naam, acts: x.activiteiten.map(function (a) { return a.id; }), ideeen: x.ideeen.map(function (a) { return a.id; }) };
   });
   test('vrije dag: top 3 ideeën van deze plek op hartjes, dan volgorde', { vrij: true, ideeen: ['i3', 'i4', 'i1'], nacht: [2, 2] }, function () {
-    var x = dag('2026-07-09'); return { vrij: x.vrij, ideeen: x.ideeen.map(function (a) { return a.id; }), nacht: [x.nachtNr, x.nachtenHier] };
+    var x = dag('2031-05-05'); return { vrij: x.vrij, ideeen: x.ideeen.map(function (a) { return a.id; }), nacht: [x.nachtNr, x.nachtenHier] };
   });
-  test('nachtvlucht: vertrekdag zonder slaapplek, morgen geen uitchecken', { routes: ['Corvara|Bangkok|21:40|'], slapen: null, plek: 'Bangkok' }, function () {
-    var x = dag('2026-07-10'); return { routes: x.routes.map(ritTekst), slapen: x.slapen, plek: x.plek };
+  test('nachtvlucht: vertrekdag zonder slaapplek, morgen geen uitchecken', { routes: ['Bergdorp|Verrestad|20:15|'], slapen: null, plek: 'Verrestad' }, function () {
+    var x = dag('2031-05-06'); return { routes: x.routes.map(ritTekst), slapen: x.slapen, plek: x.plek };
   });
-  test('na de nachtvlucht: aankomst vandaag', { routes: ['Corvara|Bangkok|21:40|aankomst'], aankomstTijd: '13:55', slapen: 'Hotel BKK', plek: 'Bangkok' }, function () {
-    var x = dag('2026-07-11'); return { routes: x.routes.map(ritTekst), aankomstTijd: x.routes[0].aankomstTijd, slapen: x.slapen.naam, plek: x.plek };
+  test('na de nachtvlucht: aankomst vandaag', { routes: ['Bergdorp|Verrestad|20:15|aankomst'], aankomstTijd: '11:30', slapen: 'Hotel Stadzicht', plek: 'Verrestad' }, function () {
+    var x = dag('2031-05-07'); return { routes: x.routes.map(ritTekst), aankomstTijd: x.routes[0].aankomstTijd, slapen: x.slapen.naam, plek: x.plek };
   });
-  test('laatste dag: thuisreis, niet slapen, laatste dag', { routes: ['Bangkok|Purmerend|12:25|'], slapen: null, laatste: true, plek: null }, function () {
-    var x = dag('2026-07-12'); return { routes: x.routes.map(ritTekst), slapen: x.slapen, laatste: x.laatsteDag, plek: x.plek };
+  test('laatste dag: thuisreis, niet slapen, laatste dag', { routes: ['Verrestad|Thuis|14:10|'], slapen: null, laatste: true, plek: null }, function () {
+    var x = dag('2031-05-08'); return { routes: x.routes.map(ritTekst), slapen: x.slapen, laatste: x.laatsteDag, plek: x.plek };
   });
   test('dag: plekId voor Plek voor plek (vóór vertrek geen, rustdag de plek, nachtvlucht de bestemming)', [null, 's2', 's3'], function () {
-    return [dag('2026-07-06').plekId, dag('2026-07-09').plekId, dag('2026-07-10').plekId];
+    return [dag('2031-05-02').plekId, dag('2031-05-05').plekId, dag('2031-05-06').plekId];
   });
   // Kenmerken van het verblijf op Vandaag: alleen wat bekend is (geen "?"); geen ontbijt wél noemen, geen zwembad niet.
   test('verblijfKenmerken: alles bekend', 'Ontbijt inbegrepen · Zwembad · 2 kamers', function () { return O.verblijfKenmerken({ ontbijt: true, zwembad: true, kamers: 2 }); });
   test('verblijfKenmerken: geen ontbijt, geen zwembad, 1 kamer', 'Geen ontbijt · 1 kamer', function () { return O.verblijfKenmerken({ ontbijt: false, zwembad: false, kamers: 1 }); });
   test('verblijfKenmerken: onbekend of raar → leeg', ['', ''], function () { return [O.verblijfKenmerken({ ontbijt: null, zwembad: null, kamers: null }), O.verblijfKenmerken({ ontbijt: 'ja', kamers: 'abc' })]; });
-  test('vlucht met aankomst +2: aankomst pas op de tweede dag erna', [[], ['Corvara|Bangkok|21:40|aankomst']], function () {
+  test('vlucht met aankomst +2: aankomst pas op de tweede dag erna', [[], ['Bergdorp|Verrestad|20:15|aankomst']], function () {
     var r = Object.assign({}, dagReis, { route: dagReis.route.map(function (l) { return l.id === 'p3' ? Object.assign({}, l, { leg_aankomst_dagen: 2 }) : l; }) });
-    return [O.dagOverzicht(r, '2026-07-11').routes.map(ritTekst), O.dagOverzicht(r, '2026-07-12').routes.filter(function (x) { return x.aankomst; }).map(ritTekst)];
+    return [O.dagOverzicht(r, '2031-05-07').routes.map(ritTekst), O.dagOverzicht(r, '2031-05-08').routes.filter(function (x) { return x.aankomst; }).map(ritTekst)];
   });
   test('vliegen zonder vertrektijd: geen gewoontetijd', null, function () {
     var r = Object.assign({}, dagReis, { route: dagReis.route.map(function (l) { return l.id === 'p3' ? Object.assign({}, l, { leg_vertrek: null }) : l; }) });
-    return O.dagOverzicht(r, '2026-07-10').routes[0].vertrek;
+    return O.dagOverzicht(r, '2031-05-06').routes[0].vertrek;
   });
   test('dagoverzicht: lege reis geeft geen fout', { routes: [], slapen: null, activiteiten: [], ideeen: [] }, function () {
-    var x = O.dagOverzicht({ reis: { start_datum: '2026-07-07', eind_datum: '2026-07-08' } }, '2026-07-07');
+    var x = O.dagOverzicht({ reis: { start_datum: '2031-05-03', eind_datum: '2031-05-04' } }, '2031-05-03');
     return { routes: x.routes, slapen: x.slapen, activiteiten: x.activiteiten, ideeen: x.ideeen };
   });
 
   // Uit de monkeytest (2026-10-04): ongeldige datums en data in de verkeerde vorm → leeg, nooit een fout.
   test('plusDagen: ongeldige datum → null', [null, null, null], function () { return [O.plusDagen('2026-02-30', 1), O.plusDagen('', 1), O.plusDagen(null, 1)]; });
-  test('actieveReis: reis met datum 2026-13-45 telt niet mee', null, function () { return O.actieveReis([{ status: 'betaald', start_datum: '2026-13-45', eind_datum: '2026-13-50' }], '2026-07-10'); });
-  test('actieveReis: geen lijst of geen datum → null', [null, null], function () { return [O.actieveReis({}, '2026-07-10'), O.actieveReis(reizenA, 'abc')]; });
+  test('actieveReis: reis met datum 2026-13-45 telt niet mee', null, function () { return O.actieveReis([{ status: 'betaald', start_datum: '2026-13-45', eind_datum: '2026-13-50' }], '2031-05-06'); });
+  test('actieveReis: geen lijst of geen datum → null', [null, null], function () { return [O.actieveReis({}, '2031-05-06'), O.actieveReis(reizenA, 'abc')]; });
   test('dagOverzicht: lijsten in de verkeerde vorm → leeg', { routes: [], slapen: null, plek: null }, function () {
-    var x = O.dagOverzicht({ reis: dagReis.reis, route: 'x', stops: {}, verblijven: [null, 5], activiteiten: 'abc', hartjes: 1 }, '2026-07-08');
+    var x = O.dagOverzicht({ reis: dagReis.reis, route: 'x', stops: {}, verblijven: [null, 5], activiteiten: 'abc', hartjes: 1 }, '2031-05-04');
     return { routes: x.routes, slapen: x.slapen, plek: x.plek };
   });
   test('dagOverzicht: ongeldige dag → leeg overzicht', { routes: [], dagNr: null }, function () { var x = O.dagOverzicht(dagReis, '2026-02-30'); return { routes: x.routes, dagNr: x.dagNr }; });
 
   // ===== Reisverslag (2026-10-04) =====
   // Wachtrij op de telefoon (localStorage, JSON): alleen geldige items; kapotte of rare inhoud → leeg, nooit een fout.
-  var item = { reis_id: 'r', datum: '2026-07-18', user_id: 'u1', tekst: 'Zon!', gewijzigd: '2026-07-18T20:00:00.000Z' };
-  test('wachtrijLees: geldig item blijft', ['r|2026-07-18|u1'], function () { return Object.keys(O.wachtrijLees(JSON.stringify({ 'r|2026-07-18|u1': item }))); });
+  var item = { reis_id: 'r', datum: '2031-05-14', user_id: 'u1', tekst: 'Zon!', gewijzigd: '2031-05-14T20:00:00.000Z' };
+  test('wachtrijLees: geldig item blijft', ['r|2031-05-14|u1'], function () { return Object.keys(O.wachtrijLees(JSON.stringify({ 'r|2031-05-14|u1': item }))); });
   test('wachtrijLees: kapotte JSON → leeg', {}, function () { return O.wachtrijLees('{"r|2026'); });
   test('wachtrijLees: array, null, getal → leeg', [{}, {}, {}], function () { return [O.wachtrijLees('[1,2]'), O.wachtrijLees('null'), O.wachtrijLees('5')]; });
   test('wachtrijLees: item zonder tekst of met foute datum valt af', [], function () {
@@ -494,14 +494,14 @@
   });
   test('wachtrijLees: lege opslag → leeg', {}, function () { return O.wachtrijLees(''); });
   // Dagen van het verslag: van vertrek t/m vandaag (tijdens de reis) of t/m thuiskomst (daarna); vóór vertrek geen.
-  var reisV = { start_datum: '2026-07-07', eind_datum: '2026-07-10' };
-  test('verslagDagen: tijdens de reis t/m vandaag', ['2026-07-07', '2026-07-08'], function () { return O.verslagDagen(reisV, '2026-07-08'); });
-  test('verslagDagen: na de reis alle dagen', 4, function () { return O.verslagDagen(reisV, '2026-09-01').length; });
-  test('verslagDagen: vóór vertrek of zonder datums → geen', [[], []], function () { return [O.verslagDagen(reisV, '2026-07-06'), O.verslagDagen({}, '2026-07-08')]; });
+  var reisV = { start_datum: '2031-05-03', eind_datum: '2031-05-06' };
+  test('verslagDagen: tijdens de reis t/m vandaag', ['2031-05-03', '2031-05-04'], function () { return O.verslagDagen(reisV, '2031-05-04'); });
+  test('verslagDagen: na de reis alle dagen', 4, function () { return O.verslagDagen(reisV, '2031-06-28').length; });
+  test('verslagDagen: vóór vertrek of zonder datums → geen', [[], []], function () { return [O.verslagDagen(reisV, '2031-05-02'), O.verslagDagen({}, '2031-05-04')]; });
   // Per dag: je eigen verslag (om te bewerken) en die van de anderen (om te lezen), met naam.
-  var versl = [{ datum: '2026-07-08', user_id: 'u1', tekst: 'Mijn dag' }, { datum: '2026-07-08', user_id: 'u2', tekst: 'Haar dag' }, { datum: '2026-07-09', user_id: 'u2', tekst: 'Later' }];
+  var versl = [{ datum: '2031-05-04', user_id: 'u1', tekst: 'Mijn dag' }, { datum: '2031-05-04', user_id: 'u2', tekst: 'Haar dag' }, { datum: '2031-05-05', user_id: 'u2', tekst: 'Later' }];
   test('verslagVan: eigen en anderen', { eigen: 'Mijn dag', anderen: [['Bas', 'Haar dag']] }, function () {
-    var x = O.verslagVan(versl, '2026-07-08', 'u1', ledenG); return { eigen: x.eigen && x.eigen.tekst, anderen: x.anderen.map(function (a) { return [a.naam, a.tekst]; }) };
+    var x = O.verslagVan(versl, '2031-05-04', 'u1', ledenG); return { eigen: x.eigen && x.eigen.tekst, anderen: x.anderen.map(function (a) { return [a.naam, a.tekst]; }) };
   });
   test('verslagVan: lege tekst van een ander telt niet', 0, function () { return O.verslagVan([{ datum: 'd', user_id: 'u2', tekst: '  ' }], 'd', 'u1', ledenG).anderen.length; });
   // Download: platte tekst per dag met plek; naam van de schrijver alleen als er die dag meer dan één is.
@@ -511,8 +511,8 @@
   test('wachtrijLees: rare verzonden/fout → genegeerd, item blijft', [false, null], function () {
     var w = O.wachtrijLees(JSON.stringify({ k: Object.assign({}, item, { verzonden: 'ja', fout: 5 }) })); return [w.k.verzonden, w.k.fout];
   });
-  test('verslagExport: titel, dagen met plek, altijd de naam van de schrijver, lege dagen weg', 'Reis\n7 – 10 jul 2026\n\nwo 8 juli · Corvara\n\nBas:\nHaar dag\n\nLies:\nMijn dag\n\ndo 9 juli\n\nBas:\nLater\n', function () {
-    return O.verslagExport({ titel: 'Reis', start_datum: '2026-07-07', eind_datum: '2026-07-10' }, versl, ledenG, { '2026-07-08': 'Corvara' });
+  test('verslagExport: titel, dagen met plek, altijd de naam van de schrijver, lege dagen weg', 'Reis\n3 – 6 mei 2031\n\nzo 4 mei · Bergdorp\n\nBas:\nHaar dag\n\nLies:\nMijn dag\n\nma 5 mei\n\nBas:\nLater\n', function () {
+    return O.verslagExport({ titel: 'Reis', start_datum: '2031-05-03', eind_datum: '2031-05-06' }, versl, ledenG, { '2031-05-04': 'Bergdorp' });
   });
 
   // ===== Bewerken onderweg (2026-10-05) =====
@@ -529,16 +529,16 @@
   });
   test('valideerWijziging: te lange notitie', false, function () { return O.valideerWijziging('verblijven', { notitie: 'x'.repeat(2001) }).ok; });
   test('valideerWijziging: telefoon alleen cijfers, +, spaties, streepjes en haakjes', [true, false], function () {
-    return [O.valideerWijziging('verblijven', { telefoon: '+39 (0471) 836-311' }).ok, O.valideerWijziging('verblijven', { telefoon: 'bel mij' }).ok];
+    return [O.valideerWijziging('verblijven', { telefoon: '+31 (020) 123-456' }).ok, O.valideerWijziging('verblijven', { telefoon: 'bel mij' }).ok];
   });
   test('valideerWijziging: naam van een activiteit is verplicht', false, function () { return O.valideerWijziging('activiteiten', { naam: '  ' }).ok; });
   // Onderweg meteen op Vandaag (besluit gebruiker 2026-10-18): alleen bij een actieve reis en één keer per keer openen.
   test('openOpVandaag: actieve reis, nog niet doorgestuurd', [true, false, false, false], function () {
-    var a = { reis: { slug: 'japan' }, dagNr: 3 };
+    var a = { reis: { slug: 'bergreis' }, dagNr: 3 };
     return [O.openOpVandaag(a, false), O.openOpVandaag(a, true), O.openOpVandaag(null, false), O.openOpVandaag({ reis: {} }, false)];
   });
-  test('vandaagAdres: reis erbij, andere parameters blijven, oude reis eruit', ['?reis=japan#vandaag', '?reis=japan&vandaag=2027-07-20#vandaag', '?reis=ko%20rea&x=1#vandaag'], function () {
-    return [O.vandaagAdres('japan', ''), O.vandaagAdres('japan', '?vandaag=2027-07-20'), O.vandaagAdres('ko rea', '?reis=oud&x=1')];
+  test('vandaagAdres: reis erbij, andere parameters blijven, oude reis eruit', ['?reis=bergreis#vandaag', '?reis=bergreis&vandaag=2031-06-10#vandaag', '?reis=zee%20reis&x=1#vandaag'], function () {
+    return [O.vandaagAdres('bergreis', ''), O.vandaagAdres('bergreis', '?vandaag=2031-06-10'), O.vandaagAdres('zee reis', '?reis=oud&x=1')];
   });
   test('vandaagAdres: kale "reis" eruit, "reisx" blijft, & en # in de naam veilig', ['?reis=a&reisx=1#vandaag', '?reis=a%26b%23c#vandaag'], function () {
     return [O.vandaagAdres('a', '?reis&reisx=1'), O.vandaagAdres('a&b#c', '')];
@@ -610,33 +610,33 @@
     return O.datumsVan([{ datum_van: '2030-07-05' }, { datum_van: '2030-07-01', datum_tot: '2030-07-03' }, { datum_van: '2030-07-02' }, { datum_van: 'onzin' }, null]);
   });
   test('noodnummers: nummer als getal telt ook; zonder cijfers geen tel-link', [['110', 'tel:110'], ['onbekend', undefined]], function () {
-    return O.noodnummers([{ naam: 'X', land: 'JP' }], [{ code: 'JP', naam: 'Japan', nummers: [{ label: 'Politie', nummer: 110 }, { label: 'Raar', nummer: 'onbekend' }] }]).landen[0].nummers.map(function (n) { return [n.nummer, n.tel]; });
+    return O.noodnummers([{ naam: 'X', land: 'NO' }], [{ code: 'NO', naam: 'Noorwegen', nummers: [{ label: 'Politie', nummer: 110 }, { label: 'Raar', nummer: 'onbekend' }] }]).landen[0].nummers.map(function (n) { return [n.nummer, n.tel]; });
   });
   test('valideerWijziging: e-mail max. 200 tekens (zoals de database)', [true, false], function () {
     var a = 'a@b.nl', lang = 'x'.repeat(195) + '@b.nl';
     return [O.valideerWijziging('verblijven', { email: a }).ok, O.valideerWijziging('verblijven', { email: 'y' + lang }).ok];
   });
   // Noodnummers (besluit gebruiker 2026-10-06): per land in routevolgorde, met de plekken in dat land.
-  test('noodnummers: per land in routevolgorde, met plekken', [['FR', ['Tours', 'Orléans']], ['ES', ['Llanes']]], function () {
-    var stops = [{ naam: 'Tours', land: 'FR' }, { naam: 'Llanes', land: 'ES' }, { naam: 'Orléans', land: 'FR' }];
-    var landen = [{ code: 'ES', naam: 'Spanje', nummers: [] }, { code: 'FR', naam: 'Frankrijk', nummers: [] }];
+  test('noodnummers: per land in routevolgorde, met plekken', [['DE', ['Aap', 'Mies']], ['BE', ['Noot']]], function () {
+    var stops = [{ naam: 'Aap', land: 'DE' }, { naam: 'Noot', land: 'BE' }, { naam: 'Mies', land: 'DE' }];
+    var landen = [{ code: 'BE', naam: 'België', nummers: [] }, { code: 'DE', naam: 'Duitsland', nummers: [] }];
     return O.noodnummers(stops, landen).landen.map(function (l) { return [l.code, l.plekken]; });
   });
-  test('noodnummers: plek zonder (bekend) land apart, rare data geen fout', [['JP'], ['Ergens', 'Nergens']], function () {
-    var stops = [{ naam: 'Tokyo', land: 'JP' }, { naam: 'Ergens', land: 'XX' }, { naam: 'Nergens' }, null, 'onzin'];
-    var uit = O.noodnummers(stops, [{ code: 'JP', naam: 'Japan', nummers: 'kapot' }, null]);
+  test('noodnummers: plek zonder (bekend) land apart, rare data geen fout', [['NO'], ['Ergens', 'Nergens']], function () {
+    var stops = [{ naam: 'Oslo', land: 'NO' }, { naam: 'Ergens', land: 'XX' }, { naam: 'Nergens' }, null, 'onzin'];
+    var uit = O.noodnummers(stops, [{ code: 'NO', naam: 'Noorwegen', nummers: 'kapot' }, null]);
     return [uit.landen.map(function (l) { return l.code; }), uit.zonder];
   });
   test('noodnummers: alleen nummers met een nummer, met tel-link', [{ label: 'Politie', nummer: '110', uitleg: null, tel: 'tel:110' }], function () {
-    var uit = O.noodnummers([{ naam: 'Tokyo', land: 'JP' }], [{ code: 'JP', naam: 'Japan', nummers: [{ label: 'Politie', nummer: '110' }, { label: 'Leeg' }, 7] }]);
+    var uit = O.noodnummers([{ naam: 'Oslo', land: 'NO' }], [{ code: 'NO', naam: 'Noorwegen', nummers: [{ label: 'Politie', nummer: '110' }, { label: 'Leeg' }, 7] }]);
     return uit.landen[0].nummers;
   });
   test('valideerWijziging: e-mail moet op een adres lijken', [true, false], function () {
     return [O.valideerWijziging('activiteiten', { email: ' info@voorbeeld.nl ' }).ok, O.valideerWijziging('activiteiten', { email: 'geen mail' }).ok];
   });
   // Wachtrij van wijzigingen: { "tabel|id|veld": {tabel, id, veld, waarde, gewijzigd} } en nieuwe rijen { "nieuw|id": {tabel, rij, gewijzigd} }.
-  var wz = { 'verblijven|v1|notitie': { tabel: 'verblijven', id: 'v1', veld: 'notitie', waarde: 'Wifi: zon', gewijzigd: '2026-07-18T10:00:00Z' },
-    'nieuw|n1': { tabel: 'activiteiten', id: 'n1', nieuw: true, rij: { id: 'n1', naam: 'Boottocht', datum: '2026-07-18' }, gewijzigd: '2026-07-18T11:00:00Z' } };
+  var wz = { 'verblijven|v1|notitie': { tabel: 'verblijven', id: 'v1', veld: 'notitie', waarde: 'Wifi: zon', gewijzigd: '2031-05-14T10:00:00Z' },
+    'nieuw|n1': { tabel: 'activiteiten', id: 'n1', nieuw: true, rij: { id: 'n1', naam: 'Boottocht', datum: '2031-05-14' }, gewijzigd: '2031-05-14T11:00:00Z' } };
   test('wijzigWachtrijLees: geldig blijft, rommel valt af', ['verblijven|v1|notitie', 'nieuw|n1'], function () {
     return Object.keys(O.wijzigWachtrijLees(JSON.stringify(Object.assign({ rommel: 5, x: { tabel: 'reizen', id: 'a', veld: 'titel', waarde: 'x', gewijzigd: 'g' } }, wz))));
   });
@@ -665,8 +665,8 @@
     var w = { n: { tabel: 'activiteiten', id: 'n1', nieuw: true, rij: { id: 'n1', naam: 'Nieuw' }, gewijzigd: 'g' } };
     return [O.pasWijzigingenToe([{ id: 'a', volgorde: 7 }], 'activiteiten', w)[1].volgorde, w.n.rij.volgorde];
   });
-  test('wijzigWachtrijLees: verzondenOp blijft bewaard', '2026-07-18T10:00:00.000Z', function () {
-    return O.wijzigWachtrijLees(JSON.stringify({ k: { tabel: 'verblijven', id: 'v1', veld: 'notitie', waarde: 'x', gewijzigd: 'g', verzonden: true, verzondenOp: '2026-07-18T10:00:00.000Z' } })).k.verzondenOp;
+  test('wijzigWachtrijLees: verzondenOp blijft bewaard', '2031-05-14T10:00:00.000Z', function () {
+    return O.wijzigWachtrijLees(JSON.stringify({ k: { tabel: 'verblijven', id: 'v1', veld: 'notitie', waarde: 'x', gewijzigd: 'g', verzonden: true, verzondenOp: '2031-05-14T10:00:00.000Z' } })).k.verzondenOp;
   });
   test('pasWijzigingenToe: nieuwe rij die al op de server staat niet dubbel', 1, function () {
     return O.pasWijzigingenToe([{ id: 'n1', naam: 'Boottocht' }], 'activiteiten', wz).length;
@@ -675,29 +675,29 @@
   // ===== Nog open van gisteren (2026-10-05) =====
   // Activiteiten, ritten (geen eigen auto) en het verblijf van gisteren die nog niet betaald zijn (nog betalen of onbekend).
   var openReis = {
-    reis: { start_datum: '2026-07-07', eind_datum: '2026-07-20' },
+    reis: { start_datum: '2031-05-03', eind_datum: '2031-05-16' },
     route: [{ id: 'p0', volgorde: 1, naam: 'Thuis' },
-      { id: 'p1', volgorde: 2, naam: 'A', leg_vervoer: 'car', leg_datum: '2026-07-18', leg_status: null },
-      { id: 'p2', volgorde: 3, naam: 'B', leg_vervoer: 'boat', leg_datum: '2026-07-18', leg_status: 'geboekt' },
-      { id: 'p3', volgorde: 4, naam: 'C', leg_vervoer: 'plane', leg_datum: '2026-07-18', leg_status: 'betaald' }],
-    verblijven: [{ id: 'v1', inchecken: '2026-07-17', uitchecken: '2026-07-20', status: null },
-      { id: 'vx', inchecken: '2026-07-17', uitchecken: '2026-07-20', status: 'optie' }],
-    activiteiten: [{ id: 'a1', datum: '2026-07-18', status: null }, { id: 'a2', datum: '2026-07-18', status: 'betaald' },
-      { id: 'a3', datum: '2026-07-18', status: 'geboekt' }, { id: 'i1', datum: '2026-07-18', status: 'voorstel' }, { id: 'a4', datum: '2026-07-19', status: null }] };
+      { id: 'p1', volgorde: 2, naam: 'A', leg_vervoer: 'car', leg_datum: '2031-05-14', leg_status: null },
+      { id: 'p2', volgorde: 3, naam: 'B', leg_vervoer: 'boat', leg_datum: '2031-05-14', leg_status: 'geboekt' },
+      { id: 'p3', volgorde: 4, naam: 'C', leg_vervoer: 'plane', leg_datum: '2031-05-14', leg_status: 'betaald' }],
+    verblijven: [{ id: 'v1', inchecken: '2031-05-13', uitchecken: '2031-05-16', status: null },
+      { id: 'vx', inchecken: '2031-05-13', uitchecken: '2031-05-16', status: 'optie' }],
+    activiteiten: [{ id: 'a1', datum: '2031-05-14', status: null }, { id: 'a2', datum: '2031-05-14', status: 'betaald' },
+      { id: 'a3', datum: '2031-05-14', status: 'geboekt' }, { id: 'i1', datum: '2031-05-14', status: 'voorstel' }, { id: 'a4', datum: '2031-05-15', status: null }] };
   test('openVanGisteren: onbetaald of onbekend, geen auto, geen idee, alleen gisteren', { activiteiten: ['a1', 'a3'], routes: ['p2'], verblijven: ['v1'] }, function () {
-    var x = O.openVanGisteren(openReis, '2026-07-19');
+    var x = O.openVanGisteren(openReis, '2031-05-15');
     return { activiteiten: x.activiteiten.map(function (a) { return a.id; }), routes: x.routes.map(function (r) { return r.id; }), verblijven: x.verblijven.map(function (v) { return v.id; }) };
   });
   test('openVanGisteren: eerste dag van de reis → niets (gisteren was thuis)', 0, function () {
-    var x = O.openVanGisteren(openReis, '2026-07-07'); return x.activiteiten.length + x.routes.length + x.verblijven.length;
+    var x = O.openVanGisteren(openReis, '2031-05-03'); return x.activiteiten.length + x.routes.length + x.verblijven.length;
   });
   test('openVanGisteren: rare data → leeg', 0, function () {
     var x = O.openVanGisteren({ route: 'x', verblijven: [null], activiteiten: 5 }, 'abc'); return x.activiteiten.length + x.routes.length + x.verblijven.length;
   });
 
   // ===== Aankomst/eindtijd volgt de vertrek/begintijd (2026-10-05) =====
-  test('volgTijd: beide bekend → schuift evenveel mee (ook met tijdzone)', { eind: '14:55', dagen: 1 }, function () {
-    return O.volgTijd({ oudBegin: '21:40', oudEind: '13:55', eindDagen: 1, minuten: 675, vervoer: 'plane' }, '22:40');
+  test('volgTijd: beide bekend → schuift evenveel mee (ook met tijdzone)', { eind: '12:30', dagen: 1 }, function () {
+    return O.volgTijd({ oudBegin: '20:15', oudEind: '11:30', eindDagen: 1, minuten: 660, vervoer: 'plane' }, '21:15');
   });
   test('volgTijd: over middernacht → dagen +1', { eind: '00:30', dagen: 1 }, function () {
     return O.volgTijd({ oudBegin: '20:00', oudEind: '23:30', eindDagen: 0, minuten: 210, vervoer: 'bus' }, '21:00');
@@ -709,7 +709,7 @@
     return O.volgTijd({ oudBegin: null, oudEind: null, eindDagen: 0, minuten: 210, vervoer: 'bus' }, '08:30');
   });
   test('volgTijd: alleen reistijd bij een vlucht → niets (tijdzone onbekend)', null, function () {
-    return O.volgTijd({ oudBegin: null, oudEind: null, minuten: 675, vervoer: 'plane' }, '21:40');
+    return O.volgTijd({ oudBegin: null, oudEind: null, minuten: 660, vervoer: 'plane' }, '20:15');
   });
   test('volgTijd: niets bekend of foute tijd → niets', [null, null], function () {
     return [O.volgTijd({ minuten: null }, '08:00'), O.volgTijd({ oudBegin: '08:00', oudEind: '10:00', minuten: 120 }, '25:00')];
@@ -730,8 +730,8 @@
   });
   // Startpunt (2026-12-08): activiteiten.ophaalpunt ook in het info-venster, voor iedereen (waar gaan we heen).
   test('infoVan: startpunt (ophaalpunt) voor ouder en tiener; alleen een startpunt is genoeg voor de pop-up',
-    [{ alineas: ['Een.'], feiten: [], link: undefined, startpunt: 'Poncebos' }, { alineas: [], feiten: [], link: undefined, startpunt: 'Poncebos' }, null], function () {
-    return [O.infoVan({ info_tekst: 'Een.', ophaalpunt: ' Poncebos ' }, 'volwassene'), O.infoVan({ ophaalpunt: 'Poncebos' }, 'tiener'), O.infoVan({ ophaalpunt: '  ' }, 'tiener')];
+    [{ alineas: ['Een.'], feiten: [], link: undefined, startpunt: 'Haven' }, { alineas: [], feiten: [], link: undefined, startpunt: 'Haven' }, null], function () {
+    return [O.infoVan({ info_tekst: 'Een.', ophaalpunt: ' Haven ' }, 'volwassene'), O.infoVan({ ophaalpunt: 'Haven' }, 'tiener'), O.infoVan({ ophaalpunt: '  ' }, 'tiener')];
   });
   test('infoVan: tiener zonder tekst → null (geen lege pop-up)', null, function () {
     return O.infoVan({ info_duur: '1 uur', info_kosten: '€ 5', link: 'https://a.nl/' }, 'tiener');
@@ -754,14 +754,14 @@
   test('splitsMoment: geen lijst → leeg', { vooraf: [], achteraf: [] }, function () { return O.splitsMoment(null); });
   test('splitsMoment: onbekend moment telt niet mee', { vooraf: [], achteraf: [] }, function () { return O.splitsMoment([{ activiteit_id: 'a', moment: 'ooit' }, null]); });
   // Achteraf kan bij wat je echt deed (geen idee): na de reis, of onderweg vanaf de dag zelf.
-  test('magAchteraf: idee nooit', false, function () { return O.magAchteraf({ status: 'voorstel' }, true, '2026-07-10'); });
-  test('magAchteraf: afgeronde reis, gedaan', true, function () { return O.magAchteraf({ status: 'betaald' }, true, '2026-07-10'); });
+  test('magAchteraf: idee nooit', false, function () { return O.magAchteraf({ status: 'voorstel' }, true, '2031-05-06'); });
+  test('magAchteraf: afgeronde reis, gedaan', true, function () { return O.magAchteraf({ status: 'betaald' }, true, '2031-05-06'); });
   test('magAchteraf: onderweg, dag geweest of vandaag', [true, true], function () {
-    return [O.magAchteraf({ status: 'geboekt', datum: '2026-07-09' }, false, '2026-07-10'), O.magAchteraf({ status: 'geboekt', datum: '2026-07-10' }, false, '2026-07-10')];
+    return [O.magAchteraf({ status: 'geboekt', datum: '2031-05-05' }, false, '2031-05-06'), O.magAchteraf({ status: 'geboekt', datum: '2031-05-06' }, false, '2031-05-06')];
   });
   test('magAchteraf: nog niet geweest of geen datum', [false, false, false], function () {
-    return [O.magAchteraf({ status: 'geboekt', datum: '2026-07-11' }, false, '2026-07-10'), O.magAchteraf({ status: 'geboekt' }, false, '2026-07-10'),
-      O.magAchteraf({ status: 'geboekt', datum: '2026-07-09' }, false, null)];
+    return [O.magAchteraf({ status: 'geboekt', datum: '2031-05-07' }, false, '2031-05-06'), O.magAchteraf({ status: 'geboekt' }, false, '2031-05-06'),
+      O.magAchteraf({ status: 'geboekt', datum: '2031-05-05' }, false, null)];
   });
   // Smaakprofiel: per groep de soorten (activiteiten.icoon), achteraf telt dubbel; groep onbekend = volwassene.
   var actP = [{ id: 'a', icoon: 'wave' }, { id: 'b', icoon: 'wave' }, { id: 'c', icoon: 'temple' }, { id: 'd', icoon: 'hike' }, { id: 'e', icoon: 'bed' }, { id: 'f', icoon: null }];
@@ -798,39 +798,39 @@
     return O.sorteerTeDoen(acts, [], { wave: 'abc', city: NaN }).map(function (a) { return a.id; });
   });
   // Zonder datum: vanaf de aankomst op de plek (besluit gebruiker 2026-10-06) = vroegste inchecken van die plek.
-  test('aankomstPlekken: vroegste inchecken per plek', { s1: '2026-07-08', s2: '2026-07-12' }, function () {
-    return O.aankomstPlekken([{ stop_id: 's1', inchecken: '2026-07-09' }, { stop_id: 's1', inchecken: '2026-07-08' }, { stop_id: 's2', inchecken: '2026-07-12' },
-      { stop_id: 's3', inchecken: 'onzin' }, { stop_id: null, inchecken: '2026-07-01' }, null]);
+  test('aankomstPlekken: vroegste inchecken per plek', { s1: '2031-05-04', s2: '2031-05-08' }, function () {
+    return O.aankomstPlekken([{ stop_id: 's1', inchecken: '2031-05-05' }, { stop_id: 's1', inchecken: '2031-05-04' }, { stop_id: 's2', inchecken: '2031-05-08' },
+      { stop_id: 's3', inchecken: 'onzin' }, { stop_id: null, inchecken: '2031-04-27' }, null]);
   });
   test('magAchteraf: zonder datum vanaf aankomst op de plek', [true, true, false, false], function () {
-    var aank = { s1: '2026-07-08', s2: '2026-07-12' };
-    return [O.magAchteraf({ status: 'geboekt', stop_id: 's1' }, false, '2026-07-10', aank), O.magAchteraf({ status: 'geboekt', stop_id: 's1' }, false, '2026-07-08', aank),
-      O.magAchteraf({ status: 'geboekt', stop_id: 's2' }, false, '2026-07-10', aank), O.magAchteraf({ status: 'geboekt', stop_id: 's9' }, false, '2026-07-10', aank)];
+    var aank = { s1: '2031-05-04', s2: '2031-05-08' };
+    return [O.magAchteraf({ status: 'geboekt', stop_id: 's1' }, false, '2031-05-06', aank), O.magAchteraf({ status: 'geboekt', stop_id: 's1' }, false, '2031-05-04', aank),
+      O.magAchteraf({ status: 'geboekt', stop_id: 's2' }, false, '2031-05-06', aank), O.magAchteraf({ status: 'geboekt', stop_id: 's9' }, false, '2031-05-06', aank)];
   });
   test('magAchteraf: ongeldige datum telt als geen datum (dan de plek)', [false, true], function () {
-    return [O.magAchteraf({ status: 'geboekt', datum: '2026-02-31' }, false, '2026-07-10', {}),
-      O.magAchteraf({ status: 'geboekt', datum: 'onzin', stop_id: 's1' }, false, '2026-07-10', { s1: '2026-07-08' })];
+    return [O.magAchteraf({ status: 'geboekt', datum: '2026-02-31' }, false, '2031-05-06', {}),
+      O.magAchteraf({ status: 'geboekt', datum: 'onzin', stop_id: 's1' }, false, '2031-05-06', { s1: '2031-05-04' })];
   });
-  test('magAchteraf: ongeldige vandaag → nee', false, function () { return O.magAchteraf({ status: 'geboekt', datum: '2026-07-01' }, false, '2026-99-99', {}); });
+  test('magAchteraf: ongeldige vandaag → nee', false, function () { return O.magAchteraf({ status: 'geboekt', datum: '2031-04-27' }, false, '2026-99-99', {}); });
   // Code-controleur 2026-10-06: een optie (niet geboekt) kan niet goed gevallen zijn; status onbekend wel (kan gedaan zijn).
   test('magAchteraf: optie nooit, status onbekend wel', [false, true], function () {
-    return [O.magAchteraf({ status: 'optie' }, true, '2026-07-10'), O.magAchteraf({ status: null }, true, '2026-07-10')];
+    return [O.magAchteraf({ status: 'optie' }, true, '2031-05-06'), O.magAchteraf({ status: null }, true, '2031-05-06')];
   });
   // Na thuiskomst geldt een gekozen reis als afgerond, ook als de stemming nog niet op herinnering staat.
   // groepOp (2026-11-27): groep op het startscherm; een gekozen reis na thuiskomst = "Al gemaakt".
   test('groepOp: voorpret na de einddatum van een geboekte reis → herinnering', ['herinnering', 'voorpret', 'voorpret', 'later', 'herinnering', 'voorpret'], function () {
-    var r = { stemming: 'voorpret', status: 'geboekt', eind_datum: '2027-08-05' };
-    return [O.groepOp(r, '2027-08-06'), O.groepOp(r, '2027-08-05'), O.groepOp({ stemming: 'voorpret', status: 'voorstel', eind_datum: '2027-08-05' }, '2027-09-01'),
-      O.groepOp({ stemming: 'later', status: 'geboekt', eind_datum: '2027-08-05' }, '2027-09-01'), O.groepOp({ stemming: 'herinnering' }, '2020-01-01'), O.groepOp(r, 'onzin')];
+    var r = { stemming: 'voorpret', status: 'geboekt', eind_datum: '2031-06-26' };
+    return [O.groepOp(r, '2031-06-27'), O.groepOp(r, '2031-06-26'), O.groepOp({ stemming: 'voorpret', status: 'voorstel', eind_datum: '2031-06-26' }, '2031-07-23'),
+      O.groepOp({ stemming: 'later', status: 'geboekt', eind_datum: '2031-06-26' }, '2031-07-23'), O.groepOp({ stemming: 'herinnering' }, '2020-01-01'), O.groepOp(r, 'onzin')];
   });
-  test('groepOp: rare invoer → stemming of voorpret', ['voorpret', 'voorpret'], function () { return [O.groepOp(null, '2027-08-06'), O.groepOp({}, '2027-08-06')]; });
+  test('groepOp: rare invoer → stemming of voorpret', ['voorpret', 'voorpret'], function () { return [O.groepOp(null, '2031-06-27'), O.groepOp({}, '2031-06-27')]; });
   test('naReis: gekozen reis na de einddatum', [true, false, false, false, false], function () {
-    var r = { status: 'betaald', eind_datum: '2026-07-30' };
-    return [O.naReis(r, '2026-07-31'), O.naReis(r, '2026-07-30'), O.naReis({ status: 'voorstel', eind_datum: '2026-07-30' }, '2026-08-10'),
-      O.naReis({ status: 'geboekt', eind_datum: 'onzin' }, '2026-08-10'), O.naReis(null, '2026-08-10')];
+    var r = { status: 'betaald', eind_datum: '2031-05-26' };
+    return [O.naReis(r, '2031-05-27'), O.naReis(r, '2031-05-26'), O.naReis({ status: 'voorstel', eind_datum: '2031-05-26' }, '2031-06-06'),
+      O.naReis({ status: 'geboekt', eind_datum: 'onzin' }, '2031-06-06'), O.naReis(null, '2031-06-06')];
   });
   test('magAchteraf: datum gaat vóór plek', false, function () {
-    return O.magAchteraf({ status: 'geboekt', stop_id: 's1', datum: '2026-07-11' }, false, '2026-07-10', { s1: '2026-07-08' });
+    return O.magAchteraf({ status: 'geboekt', stop_id: 's1', datum: '2031-05-07' }, false, '2031-05-06', { s1: '2031-05-04' });
   });
   // Smaak als score per soort (beide groepen samen), voor de volgorde van ideeën.
   test('smaakScore: som van beide groepen, achteraf dubbel', { wave: 3, temple: 3, hike: 2 }, function () { return O.smaakScore(O.smaakprofiel(hartP, actP, ledenG)); });
@@ -985,7 +985,7 @@
   var plekkenDV = [{ id: 's1' }, { id: 's2' }, { id: 's3' }];
   // startRegel (2026-11-26): één regel onder de titel in plaats van datum/nachten/dagen/plekken op vier plekken.
   // Opening (2026-12-08): de periode tussen kicker en titel, de rest eronder.
-  test('reisPeriode: "13 juli – 5 augustus"; zonder begin null', ['10 mei – 20 mei', '10 mei – ?', null, null], function () {
+  test('reisPeriode: "10 mei – 20 mei"; zonder begin null', ['10 mei – 20 mei', '10 mei – ?', null, null], function () {
     return [O.reisPeriode({ start_datum: '2030-05-10', eind_datum: '2030-05-20' }), O.reisPeriode({ start_datum: '2030-05-10' }), O.reisPeriode({}), O.reisPeriode(null)];
   });
   test('startRegel zonder periode: dagen · nachten · plekken', ['11 dagen · 10 nachten · 3 plekken', '? nachten'], function () {

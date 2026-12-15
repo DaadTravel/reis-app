@@ -19,14 +19,14 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
 - [ ] **Startscherm** — alle reizen, gegroepeerd in "Nog te gaan" en
       "Al gemaakt", met kaartfoto. Onbekend aantal nachten = "?".
       Een geboekte of betaalde reis staat vanaf de dag na thuiskomst bij "Al gemaakt" (lokaal:
-      `spanje-test.html`, dag na thuiskomst); een reis die nog optie/voorstel is niet.
+      testomgeving in `bron/apptest/`, dag na thuiskomst); een reis die nog optie/voorstel is niet.
 - [ ] **Reispagina** — tik op een reis: foto bovenaan met credit; de onderdelen wisselen om en om
       van achtergrond (papier / zand), ook met Dag voor dag, Verslag of Vandaag erbij;
       Overzicht, Route, Slapen, Doen en Kosten zijn er alle vijf (ook
       als een onderdeel nog leeg is). Geen citaatfoto meer.
-- [ ] **Opening** — op de foto: kicker, titel en één regel "13 juli – 5 augustus ·
-      24 dagen · 23 nachten · 8 plekken" (wit, leesbaar); daaronder een
-      halfdoorzichtig kader met de kop ("Van duin tot bergtop"), de lede als schuin
+- [ ] **Opening** — op de foto: kicker, titel en één regel "10 mei – 20 mei ·
+      11 dagen · 10 nachten · 3 plekken" (wit, leesbaar); daaronder een
+      halfdoorzichtig kader met de kop, de lede als schuin
       citaat, het feitenblok (Route/Reis, Weer, Ideeën, Stand; "Wanneer" alleen
       zonder reisdatums) en "Waar de reis zich voor leent". Vanaf 820 px links kop +
       feiten, rechts de reisscore, even hoog. Een reis zonder foto: zandkleur,
@@ -53,8 +53,8 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
       reistijd", niet nagemeten = "rit nog meten", na de reis nooit), een
       polaroid (om en om gekanteld, naast de tekst vanaf 820 px), nummer, naam,
       periode, de korte zin, sterren/hartjes bij de ideeën van die plek.
-- [ ] **Dag voor dag** (alleen bij een reis met dagverhalen; lokaal Noord-Spanje,
-      Llanes) — "Lees het dagverhaal" bij een hoofdstuk opent Dag voor dag bij die
+- [ ] **Dag voor dag** (alleen bij een reis met dagverhalen; welke reis en plek
+      lokaal: zie `.claude/overdracht.md`) — "Lees het dagverhaal" bij een hoofdstuk opent Dag voor dag bij die
       plek. Plek-hero met gescheurde onderrand, daaronder de plek-tabs (plakken onder de menubalk);
       de dagregel als intro; dagen in volgorde: compact (kop, één zin) en uitgelicht
       (polaroid om en om, vanaf 820 px naast de tekst), met "Dag N · datum", de rit
@@ -65,7 +65,7 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
       tiener ziet geen knop Dag voor dag, ouder wel met label "Concept"). Rare data:
       `&verhaalmonkey=1` geeft geen fout. Verslag heet "Ons verslag".
 - [ ] **Plek kiezen** — "Bekijk in Route" bij een hoofdstuk opent Route direct bij
-      die plek. Tijdens het lezen plakt een balk "3. Llanes ‹ ›" onder de menubalk:
+      die plek. Tijdens het lezen plakt een balk "3. Plek ‹ ›" onder de menubalk:
       ‹ › wisselt van plek (het paneel begint net onder de balk), een tik op de naam
       gaat terug naar de plekkenlijst. Toetsenbord: pijltjes in de lijst.
 - [ ] **Tips** — bij een plek één tipskader "Tips voor …", altijd open
@@ -77,14 +77,14 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
       géén prijs (ook niet in de plekkenlijst), vlucht/boot/overig vervoer wel;
       tik op een regel = naar die plek. Bus en trein krijgen een eigen
       icoon en naam; een eigen naam (bijv. "Privébusje") gaat voor; "? km"
-      alleen bij een autorit. Noord-Spanje: bij elke plek ingevuld.
-      Chumphon (Thailand): 4 etappes. Heen- en terugreis staan onder hun
-      rit met tijden en tekst (Thailand: bij Bangkok, eerste en laatste
-      rit).
+      alleen bij een autorit. Bij een roadtrip: bij elke plek ingevuld.
+      Een plek met twee bezoeken: 4 etappes. Heen- en terugreis staan onder hun
+      rit met tijden en tekst (bij de plek van aankomst en vertrek, eerste en
+      laatste rit).
 - [ ] **Twee bezoeken** — een plek die twee keer in de route staat
-      (Thailand: Bangkok, Chumphon) toont "2 bezoeken", per bezoek datum,
+      (welke: zie `.claude/overdracht.md`) toont "2 bezoeken", per bezoek datum,
       nachten, eigen tekst en eigen tips ("Tips 1e bezoek"); het hoofdstuk
-      ("2 bezoeken · 3 + 1 nachten") en de chip tonen de nachten per bezoek. Bangkok: elk bezoek een eigen tipskader,
+      ("2 bezoeken · 3 + 1 nachten") en de chip tonen de nachten per bezoek. Tips per bezoek: elk bezoek een eigen tipskader,
       geen tip in beide.
 - [ ] **Rit, verblijf, excursie** — onder elke rit datum en tijden
       (vorm: "wo 1 jan, 22:00 → 06:00 (+1 dag)"); in het plek-paneel een
@@ -122,24 +122,25 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
       nummers (tik = bellen), de ambassade, altijd Buitenlandse Zaken 24/7
       en de reisverzekering. Bij meer landen de plekken erbij. Niet bij een
       afgeronde reis.
-- [ ] **Weer** — in het plek-paneel van een komende reis "Weer half juli:
+- [ ] **Weer** — in het plek-paneel van een komende reis "Weer half mei:
       meestal ± …" met bron; binnen 15 dagen per dag de verwachting (lokaal:
       `&vandaag=…&nepweer=1`).
-- [ ] **Verbeterronde 2026-12-08** — opening: periode tussen "Zomer 2027"
+- [ ] **Verbeterronde 2026-12-08** — opening: periode tussen de kicker
       en de titel, eronder dagen · nachten · plekken. Hoofdstukken: rit als
       label op de stippellijn, "Lees het dagverhaal" gevuld en "Bekijk in
-      Route" omlijnd. **Dagen | Route**: in Dag voor dag bij Llanes op Route
-      tikken → Route staat op Llanes; in Route › naar Picos en op Dagen →
-      Dag voor dag op Picos. Slapen: "Ontbijt" zonder "ja", geen zwembad =
+      Route" omlijnd. **Dagen | Route**: in Dag voor dag bij plek A op Route
+      tikken → Route staat op plek A; in Route › naar plek B en op Dagen →
+      Dag voor dag op plek B. Slapen: "Ontbijt" zonder "ja", geen zwembad =
       doorgestreept, onbekend "?", kamers vóór beoordeling, naam linkt naar
       de boekingssite. Verblijf in Route en Vandaag: velden met label
       (Geboekt via, Boekingscode, Adres, Telefoon, E-mail), notitie als
       lijstje. Doen: ingeklapt met "Toon het verlanglijstje (N)". Info-venster
-      Ruta del Cares: "Startpunt: Funicular de Bulnes…" opent Google Maps.
+      van een idee met ophaalpunt: "Startpunt: …" opent Google Maps.
 
 ## Onderweg (actieve reis)
 
-Lokaal met de tijdreis `?reis=europa&vandaag=2026-07-18` (als ouder en als tiener).
+Lokaal met de tijdreis `?reis=<slug>&vandaag=<datum tijdens die reis>` (als ouder en als
+tiener; een werkend voorbeeld staat in `.claude/overdracht.md`).
 
 - [ ] **Nu onderweg** — op het startscherm de kaart "Nu onderweg" bovenaan;
       tik = naar Vandaag. "Vandaag" staat als eerste in het menuraster.

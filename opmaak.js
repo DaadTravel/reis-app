@@ -41,7 +41,7 @@
   // gekozen is (leg_vervoer leeg). Suggesties van Claude, bekend vervoer, volgorde zoals opgeslagen.
   var VERVOERSOORTEN = ['car', 'plane', 'boat', 'bus', 'train'];
   var VERVOERNAAM = { car: 'Auto', plane: 'Vliegtuig', boat: 'Boot', bus: 'Bus', train: 'Trein' };
-  // "Shinkansen + Hida-express · ~4u30 · ~€ 360". Prijs = indicatie voor het hele reisgezelschap,
+  // "Trein + bus · ~3u15 · ~€ 240". Prijs = indicatie voor het hele reisgezelschap,
   // alleen waar die betrouwbaar te schatten is; geen prijs → weglaten (optioneel, geen "€ ?").
   function optieTekst(o) {
     var prijs = getal(o.prijs);
@@ -299,8 +299,8 @@
     });
   }
   // ===== Onderweg (besluit gebruiker 2026-10-04) =====
-  // Datum "vandaag" als JJJJ-MM-DD op de klok van de telefoon, in de tijdzone waar je bent: na een vlucht naar
-  // Japan springt de telefoon over en dus ook de dag. tijdzone alleen voor tests; onbekend → die van het toestel.
+  // Datum "vandaag" als JJJJ-MM-DD op de klok van de telefoon, in de tijdzone waar je bent: na een verre
+  // vlucht springt de telefoon over en dus ook de dag. tijdzone alleen voor tests; onbekend → die van het toestel.
   function datumIn(nu, tijdzone) {
     if (!(nu instanceof Date) || isNaN(nu)) return null;
     var opties = { year: 'numeric', month: '2-digit', day: '2-digit' }, f;
@@ -575,7 +575,7 @@
       anderen: vandag.filter(function (v) { return v.user_id !== mijnId && v.tekst.trim(); })
         .map(function (v) { return { naam: naam[v.user_id] || 'Iemand', tekst: v.tekst }; }) };
   }
-  // Download als platte tekst: titel, periode, per dag "wo 8 juli · plek" en de teksten, altijd met de naam van
+  // Download als platte tekst: titel, periode, per dag "zo 4 mei · plek" en de teksten, altijd met de naam van
   // de schrijver (besluit gebruiker 2026-10-04; op naam gesorteerd). Dagen zonder tekst vallen weg.
   function verslagExport(reis, verslagen, leden, plekken) {
     var r = reis || {}, naam = {};
@@ -715,7 +715,7 @@
     if (w.bron === 'verwachting') { var s = weerSoort(w.code); return s ? s.soort : 'bewolkt'; }
     return w.regen == null ? 'halfbewolkt' : w.regen >= 50 ? 'regen' : w.regen >= 25 ? 'halfbewolkt' : 'zon';
   }
-  // "half juli – eind juli" uit klimaat.van/tot (MM-DD); onzin → leeg.
+  // "half mei – eind mei" uit klimaat.van/tot (MM-DD); onzin → leeg.
   function klimaatPeriode(k) {
     function deel(md) {
       var m = /^(\d\d)-(\d\d)$/.exec(md || '');
@@ -773,7 +773,7 @@
   // erbij omdat het geboekt kán zijn; dan liever zichtbaar dan onderweg het adres missen.
   function inSlapen(v) { return v.status === 'geboekt' || v.status === 'betaald' || !v.status; }
 
-  // Periode van een reis zonder weekdag: "13 jul – 5 aug", binnen één maand "7 – 30 jul".
+  // Periode van een reis zonder weekdag: "20 mei – 8 jun", binnen één maand "3 – 12 mei".
   function periodeKort(van, tot) {
     var a = lees(van), b = lees(tot);
     if (a.getUTCFullYear() !== b.getUTCFullYear()) return kortDatum(van) + ' ' + a.getUTCFullYear() + ' – ' + kortDatum(tot) + ' ' + b.getUTCFullYear();
@@ -850,7 +850,7 @@
     var n = plekDagNr(dagInPlek);
     return isDatum(aankomst) && n ? plusDagen(aankomst, n - 1) : null;
   }
-  // Bovenregel van een dag: "Dag 5 · za 17 juli" (dagnummer vanaf het vertrek). Zonder geldig vertrek, of een datum
+  // Bovenregel van een dag: "Dag 3 · zo 12 mei" (dagnummer vanaf het vertrek). Zonder geldig vertrek, of een datum
   // vóór het vertrek: alleen de datum. Ongeldige datum → leeg.
   function verhaalKop(vertrek, datum) {
     if (!isDatum(datum)) return '';
@@ -923,7 +923,7 @@
       n ? n + (n === 1 ? ' plek' : ' plekken') : ''].filter(Boolean).join(' · ');
   }
 
-  // Eén regel onder de reistitel (besluit gebruiker 2026-11-26): "13 juli – 5 augustus · 24 dagen · 23 nachten · 8 plekken".
+  // Eén regel onder de reistitel (besluit gebruiker 2026-11-26): "10 mei – 20 mei · 11 dagen · 10 nachten · 3 plekken".
   // Vervangt datum, nachten, dagen en plekken die eerst op vier plekken stonden. Onbekend = "Data ?" / "? nachten".
   // Verblijfkenmerk (besluit gebruiker 2026-12-08): aanwezig = het woord, afwezig = doorgestreept (uit), onbekend = "woord ?".
   function kenmerkTekst(woord, waarde) {
@@ -938,7 +938,7 @@
     var n = getal(x.kamers, true);
     return n != null ? n + (n === 1 ? ' kamer' : ' kamers') : null;
   }
-  // Periode van de reis, "13 juli – 5 augustus" (eind onbekend: "– ?"); zonder geldige begindatum null.
+  // Periode van de reis, "10 mei – 20 mei" (eind onbekend: "– ?"); zonder geldige begindatum null.
   function reisPeriode(reis) {
     var r = reis && typeof reis === 'object' ? reis : {};
     return isDatum(r.start_datum) ? langeDatum(r.start_datum) + ' – ' + (isDatum(r.eind_datum) ? langeDatum(r.eind_datum) : '?') : null;

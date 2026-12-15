@@ -62,7 +62,7 @@ create table reis.reizen (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9-]+$'),  -- #hash in de app
   titel text not null,
-  kicker text,                     -- bijv. 'zomer 2027'
+  kicker text,                     -- bijv. 'zomer 2030'
   jaar_label text,                 -- TripCard year
   ondertitel text,                 -- TripCard subtitle
   stemming reis.stemming not null,
@@ -113,7 +113,7 @@ create table reis.dagen (
   reis_id uuid not null references reis.reizen (id) on delete cascade,
   volgorde integer not null,
   -- Echte datums waar bekend; de app maakt daar het label van
-  -- ('di 13 – wo 14 juli'). Alleen als er (nog) geen datums zijn, bijv. bij
+  -- ('ma 13 – di 14 mei'). Alleen als er (nog) geen datums zijn, bijv. bij
   -- een schetsreis, staat er een vrij label ('nacht 1–5', 'nachten nog open').
   datum_van date,
   datum_tot date,

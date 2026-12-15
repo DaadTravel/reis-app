@@ -1,7 +1,7 @@
 .claude/settings.local.json
 .claude/lokale-testconfig.md
 bron/
-.claude/overdracht.md
+.claude/overdracht*.md
 sw-test.js
 
 # Screenshots van de gebruiker (reisinhoud, nooit in de publieke repo)

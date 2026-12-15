@@ -1,7 +1,7 @@
 -- Dagen en routepunten krijgen een vaste koppeling met hun plek (stop),
 -- net als verblijven en activiteiten (architectuurcheck 2026-09-30).
--- Tot nu toe koppelde de app op naam ("Kanchanaburi" = "Kanchanaburi &
--- River Kwai"); een hernoemde plek raakte dan stil zijn dagen kwijt.
+-- Tot nu toe koppelde de app op naam ("Dorp" = "Dorp &
+-- rivier"); een hernoemde plek raakte dan stil zijn dagen kwijt.
 --
 -- Leeg (null) is bewust: Vertrek/Thuis en overstappen zonder eigen plek.
 

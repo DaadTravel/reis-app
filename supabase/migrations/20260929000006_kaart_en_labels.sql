@@ -1,7 +1,7 @@
 -- Aanvullingen zodat de overgezette reizen niets verliezen t.o.v. de
 -- claude.ai-versie:
 -- - De TripCard op het startscherm kan een andere foto en statustekst
---   hebben dan de TripHero (bijv. Japan: kaart Senso-ji, hero Shibuya).
+--   hebben dan de TripHero.
 -- - Een stop kan een afwijkend nachtenlabel hebben ('3 nachten (heen)',
 --   'nachten nog open'); leeg = de app maakt 'N nachten' van `nachten`.
 -- - Een reistijd kan een benadering zijn ('~2u').

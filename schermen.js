@@ -228,7 +228,7 @@
   // ═════════════ startscherm ═════════════
   // Groepen op het startscherm en in de vergelijkingstabel, op reizen.stemming. Een gekozen reis (geboekt/betaald) staat
   // vanaf de dag na thuiskomst bij "Al gemaakt" (O.groepOp, besluit gebruiker 2026-11-27). 'later' = idee voor een
-  // volgende keer (besluit gebruiker 2026-11-23: Japan en Korea bewaard, Noord-Spanje gekozen).
+  // volgende keer (besluit gebruiker 2026-11-23).
   var REIS_GROEPEN = [['voorpret', 'Nog te gaan'], ['later', 'Ideeën voor later'], ['herinnering', 'Al gemaakt']];
   function Startscherm(p) {
     var foto = maakFoto(p.data.fotos);
@@ -373,7 +373,7 @@
     }, [sleutel]);
     return sleutel ? w : null;
   }
-  // "bijgewerkt 14:05" (vandaag) of "van di 13 juli 22:10" als de verwachting oud is (geen bereik).
+  // "bijgewerkt 14:05" (vandaag) of "van di 13 mei 22:10" als de verwachting oud is (geen bereik).
   function weerOp(op) {
     var t = Date.parse(op);
     if (isNaN(t)) return '';
@@ -796,7 +796,7 @@
   function Opening(p) {
     var r = p.reis, f = p.foto(r.hero_foto_id), kop = (r.secties && r.secties.plekken) || {};
     // De periode staat al in de regel onder de titel; een losse tekst (bijv. "~3 weken") alleen zonder datums.
-    // Alleen weglaten als de regel echt de hele periode toont (begin én eind een geldige datum, bijv. niet 2027-02-30).
+    // Alleen weglaten als de regel echt de hele periode toont (begin én eind een geldige datum, bijv. niet 2031-02-30).
     var echt = function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') && O.plusDagen(d, 0) === d; };
     var metData = echt(r.start_datum) && echt(r.eind_datum);
     var feiten = O.reisFeiten(r, p.route || []).filter(function (x) { return !(metData && x[0] === 'calendar'); })
@@ -1020,7 +1020,7 @@
     var aankomst = aankomstVan(p.route, p.dagen, s.id);
     var vp = p.perPlek[s.id] || { tonen: [], buiten: 0 };
     var uit = 0, volgende = p.stops[i + 1];
-    // Plekintro boven de dagen = de dagregel(s) uit reis.dagen (CLAUDE.md → Dagverhaal; stops.lede staat al in Route).
+    // Plekintro boven de dagen = de dagregel(s) uit reis.dagen (docs/schermen.md → Dagverhaal; stops.lede staat al in Route).
     var terugval = d0.map(function (d) { return O.tekstOf(d.beleving).trim(); }).filter(Boolean);
     return h('section', { className: 'nv-blok', id: 'dagvoordag' },
       h('div', { className: 'nv-wrap' }, kop),
