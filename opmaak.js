@@ -334,6 +334,24 @@
     var r = kandidaten[0];
     return r ? { reis: r, dagNr: dagenTussen(r.start_datum, vandaag) + 1, dagen: dagenTussen(r.start_datum, r.eind_datum) + 1 } : null;
   }
+  // De reis in de grote foto van het startscherm (2026-12-22): de reis die nu loopt, anders de eerstvolgende gekozen
+  // reis met een vertrekdatum. Alleen voorstellen of ideeën → null (dan een gewone kop).
+  function uitgelichteReis(reizen, vandaag) {
+    if (!isDatum(vandaag)) return null;
+    var nu = actieveReis(reizen, vandaag);
+    if (nu) return { reis: nu.reis, actief: nu, dagen: dagenTussen(vandaag, nu.reis.start_datum) };
+    var r = rijen(reizen).filter(function (x) {
+      return (x.status === 'geboekt' || x.status === 'betaald') && (x.stemming || 'voorpret') === 'voorpret' && isDatum(x.start_datum) && x.start_datum > vandaag;
+    }).sort(function (a, b) { return a.start_datum < b.start_datum ? -1 : a.start_datum > b.start_datum ? 1 : 0; })[0];
+    return r ? { reis: r, actief: null, dagen: dagenTussen(vandaag, r.start_datum) } : null;
+  }
+  // "Nog 203 dagen", "Dag 10 van 24"; leeg als er niets te tellen valt.
+  function aftelTekst(u) {
+    if (!u) return '';
+    var a = u.actief;
+    if (a) return a.dagNr === 0 ? 'Morgen vertrekken we' : a.dagNr === a.dagen ? 'Laatste dag' : 'Dag ' + a.dagNr + ' van ' + a.dagen;
+    return u.dagen > 0 ? 'Nog ' + u.dagen + (u.dagen === 1 ? ' dag' : ' dagen') : '';
+  }
   // Onderweg meteen op Vandaag (besluit gebruiker 2026-10-18): bij het openen van de app tijdens een actieve reis,
   // één keer per keer openen (alGedaan), zodat ← naar alle reizen gewoon op het startscherm blijft.
   function openOpVandaag(actief, alGedaan) {
@@ -426,13 +444,16 @@
   var WIJZIGBAAR = {
     route_punten: { leg_vertrek: 'tijd', leg_aankomst: 'tijd', leg_aankomst_dagen: 'dagen', leg_adres: 'tekst', leg_boekingscode: 'kort', leg_telefoon: 'tel', leg_email: 'email', leg_status: 'status', leg_notitie: 'notitie' },
     verblijven: { inchecktijd: 'tijd', uitchecktijd: 'tijd', adres: 'tekst', telefoon: 'tel', email: 'email', boekingscode: 'kort', status: 'status', notitie: 'notitie' },
-    activiteiten: { naam: 'naam', datum: 'datum', begin_tijd: 'tijd', eind_tijd: 'tijd', ophaalpunt: 'tekst', telefoon: 'tel', email: 'email', boekingscode: 'kort', status: 'status', notitie: 'notitie' }
+    activiteiten: { naam: 'naam', datum: 'datum', begin_tijd: 'tijd', eind_tijd: 'tijd', ophaalpunt: 'tekst', telefoon: 'tel', email: 'email', boekingscode: 'kort', status: 'status', notitie: 'notitie' },
+    // Eigen versie van het dagplan (kaart.js), of null = het advies; geen formulierveld.
+    dagplannen: { eigen: 'plan' }
   };
   // Vóór de reis (besluit gebruiker 2026-10-18) alleen contact; tijden, datum, naam en betaalstatus blijven van de Excel.
   var CONTACT = {
     route_punten: ['leg_adres', 'leg_telefoon', 'leg_email', 'leg_boekingscode', 'leg_notitie'],
     verblijven: ['adres', 'telefoon', 'email', 'boekingscode', 'notitie'],
-    activiteiten: ['ophaalpunt', 'telefoon', 'email', 'boekingscode', 'notitie']
+    activiteiten: ['ophaalpunt', 'telefoon', 'email', 'boekingscode', 'notitie'],
+    dagplannen: []
   };
   // Wat een ouder in de app mag wijzigen: 'onderweg' (actieve reis), 'vooraf' (reis nog niet begonnen, ook een idee)
   // of null (herinnering, na thuiskomst, of een idee waarvan de data voorbij zijn).
@@ -512,7 +533,8 @@
       // kopie staan tot de reis opnieuw van de server is gehaald (de offline kopie kan nog oud zijn).
       var extra = { fout: typeof x.fout === 'string' ? x.fout : null, user_id: typeof x.user_id === 'string' ? x.user_id : null, verzonden: x.verzonden === true, verzondenOp: typeof x.verzondenOp === 'string' ? x.verzondenOp : null };
       if (x.nieuw === true && x.rij && typeof x.rij === 'object' && x.rij.id === x.id) uit[k] = Object.assign({ tabel: x.tabel, id: x.id, nieuw: true, rij: x.rij, gewijzigd: x.gewijzigd }, extra);
-      else if (typeof x.veld === 'string' && WIJZIGBAAR[x.tabel][x.veld] && (x.waarde === null || typeof x.waarde === 'string' || (typeof x.waarde === 'number' && isFinite(x.waarde))))
+      else if (typeof x.veld === 'string' && WIJZIGBAAR[x.tabel][x.veld] && (x.waarde === null || typeof x.waarde === 'string' || (typeof x.waarde === 'number' && isFinite(x.waarde)) ||
+        (WIJZIGBAAR[x.tabel][x.veld] === 'plan' && x.waarde && typeof x.waarde === 'object')))
         uit[k] = Object.assign({ tabel: x.tabel, id: x.id, veld: x.veld, waarde: x.waarde, gewijzigd: x.gewijzigd }, extra);
     });
     return uit;
@@ -962,7 +984,162 @@
     return { bijVerhaal: a.datum === datum, afwijking: isDatum(datum) && a.datum !== datum };
   }
 
-  window.Opmaak = { kenmerkTekst: kenmerkTekst, kamersTekst: kamersTekst, reisPeriode: reisPeriode, groepOp: groepOp, startRegel: startRegel, ritTekst: ritTekst, activiteitBijDag: activiteitBijDag, reisSamenvatting: reisSamenvatting, hoofdstukZin: hoofdstukZin, verhaalDatum: verhaalDatum, verhaalKop: verhaalKop, ritRegel: ritRegel, kantelKant: kantelKant, verhalenVanPlek: verhalenVanPlek, dagLabel: dagLabel, plekPeriode: plekPeriode, langeDatum: langeDatum, kortDatum: kortDatum, euro: euro, prijsTekst: prijsTekst,
+  // ===== Kaarten en dagplannen (nieuwe look 2026-12-22, migratie …0032) =====
+  function punt(p) { return p && isFinite(p.lat) && isFinite(p.lon) && p.lat != null && p.lon != null ? [Number(p.lat), Number(p.lon)] : null; }
+  // Plek om naartoe te rijden: het opstappunt (bijv. de steiger van een veerboot) als dat er is, anders het punt zelf.
+  function rijpunt(p) { return punt(p && { lat: p.opstap_lat, lon: p.opstap_lon }) || punt(p); }
+  // Gecodeerde lijn (het gangbare "encoded polyline"-formaat, 5 decimalen) → [[lat, lon], …]; rommel → [].
+  function leesLijn(s) {
+    var uit = [], i = 0, a = 0, o = 0;
+    if (typeof s !== 'string') return uit;
+    function stap() {
+      var r = 0, h = 0, b;
+      do { if (i >= s.length) return null; b = s.charCodeAt(i++) - 63; r |= (b & 31) << h; h += 5; } while (b >= 32 && h < 35);
+      return r & 1 ? ~(r >> 1) : r >> 1;
+    }
+    while (i < s.length) {
+      var da = stap(), dn = stap();
+      if (da == null || dn == null) break;
+      a += da; o += dn;
+      uit.push([a / 1e5, o / 1e5]);
+    }
+    return uit;
+  }
+  // Plaats op de eigen kaart (Web Mercator, zoals het plaatje getekend is): fractie van breedte en hoogte.
+  function mercator(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
+  function kaartXY(k, ll) {
+    var boven = mercator(k.noord), onder = mercator(k.zuid);
+    return [(ll[1] - k.west) / (k.oost - k.west), (boven - mercator(ll[0])) / (boven - onder)];
+  }
+  // Hoogte gedeeld door breedte van het kaartbeeld.
+  function kaartVerhouding(k) { return (mercator(k.noord) - mercator(k.zuid)) / ((k.oost - k.west) * Math.PI / 180); }
+  // Wat er van de eigen kaart te zien is: z = vergroting (1 = hele breedte), x/y = midden (fractie). doos = hoogte/breedte
+  // van het venster. Nooit voorbij de rand van het plaatje.
+  function kaartKlem(v, verhouding, doos, max) {
+    var z = Math.max(1, doos / verhouding, Math.min(max || 12, v.z)), hx = .5 / z, hy = .5 * doos / verhouding / z;
+    return { z: z, x: Math.max(hx, Math.min(1 - hx, v.x)), y: Math.max(hy, Math.min(1 - hy, v.y)) };
+  }
+  // Venster waarin alle punten (fracties) passen. rand = vrije ruimte als deel van het venster { boven, onder, zij }:
+  // boven staan de knoppen en steken de spelden uit.
+  function kaartVenster(xy, verhouding, doos, rand, max) {
+    var r = rand || { boven: .22, onder: .12, zij: .13 };
+    if (!xy.length) return kaartKlem({ z: 1, x: .5, y: .5 }, verhouding, doos, max);
+    var xs = xy.map(function (p) { return p[0]; }), ys = xy.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var hoogte = doos / verhouding, z = Math.min(max || 5, (1 - 2 * r.zij) / Math.max(x1 - x0, .02), (1 - r.boven - r.onder) * hoogte / Math.max(y1 - y0, .02));
+    z = kaartKlem({ z: z, x: .5, y: .5 }, verhouding, doos, max || 5).z;
+    return kaartKlem({ z: z, x: (x0 + x1) / 2, y: (y0 + y1) / 2 - (r.boven - r.onder) / 2 * hoogte / z }, verhouding, doos, max || 5);
+  }
+  // Weg tussen twee kaartpunten (reis.kaartroutes, één rij per paar): ook andersom te gebruiken. Onbekend → null.
+  function kaartRit(routes, van, naar) {
+    var r = rijen(routes).filter(function (x) { return (x.van_id === van && x.naar_id === naar) || (x.van_id === naar && x.naar_id === van); })[0];
+    return r && r.minuten != null ? { vervoer: r.vervoer, km: r.km == null ? null : Number(r.km), minuten: Number(r.minuten), lijn: r.lijn } : null;
+  }
+  var KAARTVERVOER = { auto: 'rijden', lopen: 'lopen', boot: 'met de boot' };
+  // "± 12 min rijden, 8,4 km"; nagemeten (Google) zonder ±.
+  function kaartRitTekst(r, gemeten) {
+    if (!r) return '';
+    var km = r.km == null ? '' : ', ' + String(r.km < 10 ? r.km : Math.round(r.km)).replace('.', ',') + ' km';
+    return (gemeten ? '' : '± ') + (r.minuten < 60 ? r.minuten + ' min' : reistijd(r.minuten)) + ' ' + (KAARTVERVOER[r.vervoer] || '') + km;
+  }
+  // "± 1½ uur": verblijfsduur op kwartieren.
+  function duurTekst(min) {
+    var m = getal(min);
+    if (m == null || m <= 0) return 'duur ?';
+    if (m < 60) return '± ' + Math.round(m) + ' min';
+    var kwart = Math.round(m / 15), u = Math.floor(kwart / 4);
+    return '± ' + u + ['', '¼', '½', '¾'][kwart % 4] + ' uur';
+  }
+  function klokMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; }
+  // Op vijf minuten, want het zijn schattingen; een vaste tijd gaat precies mee.
+  function klokTekst(min, precies) { var m = ((precies ? min : Math.round(min / 5) * 5) % 1440 + 1440) % 1440, u = Math.floor(m / 60); return (u < 10 ? '0' : '') + u + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+  // Plan van een dag: eigen aanpassing gaat voor het advies. Alleen geldige stops; vertrek onbekend → 10:00.
+  function dagplanVan(plan) {
+    var p = plan && typeof plan === 'object' ? plan : {}, e = p.eigen && typeof p.eigen === 'object' && Array.isArray(p.eigen.stops) ? p.eigen : null, bron = e || p;
+    return { eigen: !!e, vertrek: klokMin(bron.vertrek) == null ? 600 : klokMin(bron.vertrek),
+      stops: rijen(bron.stops).filter(function (s) { return typeof s.punt === 'string' || tekstOf(s.naam).trim(); })
+        .map(function (s) { var m = getal(s.minuten); m = m > 0 ? Math.min(m, 1440) : 60; return typeof s.punt === 'string' ? { punt: s.punt, minuten: m } : { naam: tekstOf(s.naam).trim().slice(0, 80), minuten: m }; }) };
+  }
+  // Dagschema: tijden en stukken weg vanaf het verblijf en weer terug. d = { plan, punten, routes, verblijf (kaartpunt),
+  // aankomst: { minuten, van, vertrek } op een reisdag, meet(van, naar, rit) → { km, minuten } of null (echte reistijd) }.
+  // Uitslag { rijen, stukken, gemeten }: rijen met soort 'rust' | 'aankomst' | 'been' | 'stop'; stukken voor de lijn op de kaart.
+  // Een stop met een beste tijd (punt.vanaf) begint niet eerder: de tijd ervoor wordt vrije tijd, bij het verblijf als dat dichtbij is.
+  function dagSchema(d) {
+    var w = dagplanVan(d.plan), plan = d.plan || {}, V = d.verblijf, op = {}, uit = [], stukken = [], gemeten = true, been = false, t = w.vertrek, hier = V.id;
+    rijen(d.punten).forEach(function (p) { op[p.id] = p; });
+    op[V.id] = V;
+    w.stops = w.stops.filter(function (s) { return !s.punt || op[s.punt]; });
+    // Reisdag met een vaste vertrektijd in de route: die gaat voor het advies (een eigen aanpassing gaat voor alles).
+    if (!w.eigen && d.aankomst && klokMin(d.aankomst.vertrek) != null) t = w.vertrek = klokMin(d.aankomst.vertrek);
+    function rit(naar) {
+      if (hier === naar) return null;
+      var r = kaartRit(d.routes, hier, naar), m = r && r.vervoer !== 'boot' && d.meet ? d.meet(op[hier], op[naar], r) : null;
+      return r && (m ? { vervoer: r.vervoer, km: m.km, minuten: m.minuten, lijn: r.lijn, gemeten: true } : r);
+    }
+    function ga(naar) {
+      var r = rit(naar);
+      if (r) {
+        been = true;
+        if (!r.gemeten) gemeten = false;
+        uit.push({ soort: 'been', vervoer: r.vervoer, tekst: kaartRitTekst(r, r.gemeten) });
+        stukken.push({ vervoer: r.vervoer, van: op[hier], naar: op[naar], lijn: r.lijn });
+        t += r.minuten;
+      } else if (hier !== naar) {
+        // Geen gegevens over dit stuk: zeg dat, en tel het niet stil als nul.
+        been = true; gemeten = false;
+        uit.push({ soort: 'been', vervoer: null, tekst: 'reistijd ?' });
+      }
+      hier = naar;
+    }
+    if (d.aankomst) {
+      var pauze = Math.floor(d.aankomst.minuten / 120) * 15, extra = getal(plan.onderweg_minuten) || 0;
+      uit.push({ soort: 'aankomst', tijd: klokTekst(t, true), naam: 'Rit van ' + d.aankomst.van,
+        tekst: (d.aankomst.minuten ? '± ' + reistijd(d.aankomst.minuten) : 'reistijd ?') + (pauze ? ', plus ' + pauze + ' min pauze' : '') + (plan.onderweg ? '. Onderweg: ' + plan.onderweg + (extra ? ' (' + duurTekst(extra) + ')' : '') : '') });
+      t += d.aankomst.minuten + pauze + extra;
+      if (plan.eerst_inchecken !== false || !w.stops.length || !w.stops[0].punt) { uit.push({ soort: 'rust', tijd: klokTekst(t), naam: V.naam, tekst: 'Inchecken' }); t += 45; }
+      else hier = w.stops[0].punt;
+    } else uit.push({ soort: 'rust', tijd: klokTekst(t, true), naam: 'Vertrek', tekst: 'Vanaf ' + V.naam });
+    w.stops.forEach(function (s, i) {
+      var p = s.punt && op[s.punt], beste = p ? klokMin(p.vanaf) : null, r = p && rit(p.id), duur = r ? r.minuten : 0;
+      if (beste != null && t + duur < beste - 60) {
+        var naarHuis = hier !== V.id ? rit(V.id) : null;
+        if (naarHuis && naarHuis.minuten < 45) { ga(V.id); r = rit(p.id); duur = r ? r.minuten : 0; }
+        if (beste - duur - t >= 30) uit.push({ soort: 'rust', tijd: klokTekst(t), naam: 'Vrije tijd', tekst: duurTekst(beste - duur - t) });
+        t = Math.max(t, beste - duur);
+      } else if (beste != null) t = Math.max(t, beste - duur);
+      if (p) ga(p.id);
+      uit.push({ soort: 'stop', nr: i, punt: p || null, tijd: klokTekst(t), naam: p ? p.naam : s.naam, tekst: duurTekst(s.minuten) + (p ? '' : ', zelf toegevoegd'), minuten: s.minuten });
+      t += s.minuten;
+    });
+    if (hier !== V.id) { ga(V.id); uit.push({ soort: 'rust', tijd: klokTekst(t), naam: 'Terug bij ' + V.naam, tekst: '' }); }
+    return { eigen: w.eigen, vertrek: w.vertrek, stops: w.stops, rijen: uit, stukken: stukken, gemeten: been && gemeten };
+  }
+  // Link naar navigatie in Google Maps; punten als coördinaten (geen adres of naam).
+  function routeLink(van, naar, tussen, vervoer) {
+    var c = function (p) { return p[0] + ',' + p[1]; };
+    if (!naar) return '';
+    return 'https://www.google.com/maps/dir/?api=1' + (van ? '&origin=' + encodeURIComponent(c(van)) : '') + '&destination=' + encodeURIComponent(c(naar)) +
+      (tussen && tussen.length ? '&waypoints=' + encodeURIComponent(tussen.slice(0, 9).map(c).join('|')) : '') + '&travelmode=' + (vervoer === 'lopen' ? 'walking' : 'driving');
+  }
+
+  // Kaartpakket controleren vóór het inladen (laadKaartpakket in app.js): alleen bekende tabellen en alleen rijen van deze
+  // reis. Uitslag { tabellen, beelden } of { fout }. De kolom eigen (aanpassing in de app) gaat nooit mee.
+  var KAARTTABELLEN = ['kaarten', 'kaartpunten', 'kaartroutes', 'dagplannen'];
+  function controleerKaartpakket(tekst, reisId) {
+    var j;
+    try { j = JSON.parse(tekst); } catch (e) { return { fout: 'Dit is geen kaartpakket.' }; }
+    if (!j || j.soort !== 'reis-kaartpakket' || j.versie !== 1) return { fout: 'Dit is geen kaartpakket voor deze app.' };
+    if (j.reis_id !== reisId) return { fout: 'Dit kaartpakket hoort bij een andere reis.' };
+    var tabellen = {}, vreemd = false, beelden = j.beelden && typeof j.beelden === 'object' ? j.beelden : {};
+    KAARTTABELLEN.forEach(function (t) {
+      tabellen[t] = rijen(j[t]).map(function (r) { if (!r || r.reis_id !== reisId || typeof r.id !== 'string') vreemd = true; var x = Object.assign({}, r); delete x.eigen; return x; });
+    });
+    Object.keys(beelden).forEach(function (p) { if (!/^kaart-[a-z0-9-]+\.webp$/.test(p) || typeof beelden[p] !== 'string') vreemd = true; });
+    return vreemd ? { fout: 'Het kaartpakket klopt niet: er staan gegevens in die niet bij deze reis horen.' } : { tabellen: tabellen, beelden: beelden };
+  }
+
+  window.Opmaak = { KAARTTABELLEN: KAARTTABELLEN, controleerKaartpakket: controleerKaartpakket, kaartPunt: punt, rijpunt: rijpunt, leesLijn: leesLijn, kaartXY: kaartXY, kaartVerhouding: kaartVerhouding, kaartKlem: kaartKlem, kaartVenster: kaartVenster, kaartRit: kaartRit, kaartRitTekst: kaartRitTekst, duurTekst: duurTekst, klokTekst: klokTekst, dagplanVan: dagplanVan, dagSchema: dagSchema, routeLink: routeLink,
+    uitgelichteReis: uitgelichteReis, aftelTekst: aftelTekst, kenmerkTekst: kenmerkTekst, kamersTekst: kamersTekst, reisPeriode: reisPeriode, groepOp: groepOp, startRegel: startRegel, ritTekst: ritTekst, activiteitBijDag: activiteitBijDag, reisSamenvatting: reisSamenvatting, hoofdstukZin: hoofdstukZin, verhaalDatum: verhaalDatum, verhaalKop: verhaalKop, ritRegel: ritRegel, kantelKant: kantelKant, verhalenVanPlek: verhalenVanPlek, dagLabel: dagLabel, plekPeriode: plekPeriode, langeDatum: langeDatum, kortDatum: kortDatum, euro: euro, prijsTekst: prijsTekst,
     nachtenTekst: nachtenTekst, reistijd: reistijd, vervoerOpties: vervoerOpties, reistijdBereik: reistijdBereik, optieTekst: optieTekst, optiesKop: optiesKop, tekstOf: tekstOf, hartjesVan: hartjesVan, hartjesTekst: hartjesTekst, hartVorm: hartVorm, telVormen: telVormen, isIdee: isIdee, sorteerTeDoen: sorteerTeDoen, opVerlanglijst: opVerlanglijst, slaapStand: slaapStand, slaapStandTekst: slaapStandTekst, splitsMoment: splitsMoment, magAchteraf: magAchteraf, naReis: naReis, smaakprofiel: smaakprofiel, smaakScore: smaakScore, pastBijOns: pastBijOns, aankomstPlekken: aankomstPlekken, vergelijk: vergelijk, datumIn: datumIn, plusDagen: plusDagen, actieveReis: actieveReis, dagOverzicht: dagOverzicht,
     openVanGisteren: openVanGisteren, volgTijd: volgTijd, WIJZIGBAAR: WIJZIGBAAR, valideerWijziging: valideerWijziging, bewerkFase: bewerkFase, wijzigVelden: wijzigVelden, wijzigWachtrijLees: wijzigWachtrijLees, pasWijzigingenToe: pasWijzigingenToe,
     verblijfKenmerken: verblijfKenmerken, wachtrijLees: wachtrijLees, verslagDagen: verslagDagen, verslagVan: verslagVan, verslagExport: verslagExport, VERVOERNAAM: VERVOERNAAM, beoordelingTekst: beoordelingTekst, kortNaam: kortNaam,

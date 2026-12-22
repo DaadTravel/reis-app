@@ -8,8 +8,8 @@ tussen de gezinsleden. Zelfde architectuur en werkwijze als fcp16-2.
 
 | Werk aan | Lees eerst |
 |---|---|
-| Scherm, knop, lay-out, offline, Vandaag, bewerken, hartjes, verslag, noodnummers | `docs/schermen.md` |
-| Reis invoeren of bijwerken, Excel, kosten, tips, dagverhalen, weer, scores, vervoersopties, foto's, velden, migraties | `docs/reisinhoud.md` |
+| Scherm, knop, lay-out, offline, kaart, dagplan, Vandaag, bewerken, hartjes, verslag, noodnummers | `docs/schermen.md` |
+| Reis invoeren of bijwerken, kaartpakket, Excel, kosten, tips, dagverhalen, weer, scores, vervoersopties, foto's, velden, migraties | `docs/reisinhoud.md` |
 | Nieuw idee, "wat staat er nog open" | `docs/backlog.md` |
 | Waarom iets zo gegroeid is | `docs/geschiedenis.md` |
 | Echte reizen, reisplanning, boekingen, lokale testvoorbeelden | `.claude/overdracht.md` (niet in git) |
@@ -55,6 +55,8 @@ Werk deze lijst bij zodra er bestanden bijkomen.
   gedeelde functies hier, niet in de schermen. Rechtstreeks via de REST-API,
   zonder supabase-js (besluit gebruiker 2026-09-30)
 - `opmaak.js` — pure tekstfuncties en afleidingen (`O.…`), met tests
+- `kaart.js` — kaarten (Google Maps en eigen kaart zonder internet) en
+  dagplannen; geladen vóór `schermen.js` (`window.Reiskaarten`)
 - `schermen.js` — alle schermen (ontwerp Nevel)
 - `thema.css` — alle kleur- en maatvariabelen; alleen het lichte thema is
   actief. `app.css` — stijl (prefix `nv-`), alleen variabelen, geen losse
@@ -90,6 +92,7 @@ Werk deze lijst bij zodra er bestanden bijkomen.
   afgeschermd door RLS). Geaccepteerd gevolg: de open tabellen in `public`
   worden vindbaar. Verder nergens, ook niet in docs of commit-berichten;
   lokaal ook in `.claude/lokale-testconfig.md`. De
+  sleutel voor Google Maps staat in `reis.instellingen`, **nooit in git**. De
   **secret/service_role-key nooit in git, docs of code**.
 - `reis` staat in de Exposed schemas van de Data API: stuur altijd
   `Accept-Profile: reis` (lezen) en `Content-Profile: reis` (schrijven) mee.
@@ -104,7 +107,8 @@ Werk deze lijst bij zodra er bestanden bijkomen.
 - Tabellen: `reizen`, `dagen`, `stops`, `route_punten`, `verblijven`,
   `activiteiten`, `budget_posten`, `fotos`, `leden` (migratie `…0002`);
   later `hartjes`, `verslagen`, `wijzigingen`, `landen`, `verzekeringen`,
-  `dagverhalen`. Velden per migratie: `docs/reisinhoud.md`.
+  `dagverhalen`, `kaarten`, `kaartpunten`, `kaartroutes`, `dagplannen`,
+  `instellingen`. Velden per migratie: `docs/reisinhoud.md`.
 
 ## Regels waarmee data stuk kan gaan
 
@@ -214,6 +218,7 @@ commit/push, de agent `code-controleur` meekijken.
   betaalgegevens blijven buiten de app, net als gezondheidsinformatie.
 - **Bedragen zijn deelbaar** (besluit gebruiker 2026-10-01): de kosten van
   een reis mogen in een latere deelversie zichtbaar zijn.
+- Google Maps krijgt alleen coördinaten, nooit namen, adressen of codes.
 - Een externe weerdienst (Open-Meteo) krijgt alleen coördinaten en datums,
   nooit gegevens van het gezin.
 

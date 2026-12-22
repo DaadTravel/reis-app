@@ -170,6 +170,29 @@ kernregels staan in `CLAUDE.md`; hoe een scherm iets toont staat in
   na), status `concept` tot de gebruiker ze heeft goedgekeurd. Feiten in een
   verhaal alleen uit de app, de Excel of wat de gebruiker bevestigt.
 
+## Kaarten en dagplannen (kaartpakket)
+
+Per reis maakt Claude een **kaartpakket** (JSON, `soort:
+"reis-kaartpakket"`, `versie: 1`, `reis_id`) met de rijen voor `kaarten`,
+`kaartpunten`, `kaartroutes` en `dagplannen` plus de plaatjes
+(`beelden`: `kaart-<naam>-<hash>.webp` → base64). Een ouder laadt het in onder
+Overzicht → Kaart instellen (`laadKaartpakket`). Het pakket is reisinhoud: **nooit
+in git**.
+
+- Rijen worden bijgewerkt op ID (vaste ID's gebruiken); er wordt niets
+  verwijderd en `dagplannen.eigen` blijft altijd staan.
+- Een nieuw plaatje krijgt een nieuwe naam (de cache kijkt naar het pad).
+- `kaarten`: randen in graden bij een plaatje in Web Mercator; `stop_id` leeg
+  = de hele route; `bron` = bronvermelding op de kaart (verplicht).
+- `kaartpunten`: `soort` thuis, verblijf, doen, tip, foto of drone; een foto-
+  of droneplek hoort bij een dag (`dagverhaal_id`), `vanaf` = begint niet
+  eerder dan. `opstap_lat/lon` als je ergens anders heen rijdt (steiger).
+- `kaartroutes`: één rij per paar punten (geldt twee kanten op) of per rit
+  (`route_punt_id`). Tijden zijn schattingen.
+- `dagplannen`: `drone` = nee, regelen of kans. `drone_link` = officiële kaart
+  van het land, pas na controle. Controleer de regels
+  opnieuw kort voor de reis bij de officiële bron.
+
 ## Weer per plek
 
 - **Weer per plek** (migratie `…0028`, live sinds v41).
@@ -332,7 +355,8 @@ kernregels staan in `CLAUDE.md`; hoe een scherm iets toont staat in
   `…0027`: `reis.landen`, `reis.verzekeringen`, `stops.land`, zie
   Noodnummers; `…0028`: `stops.lat`/`lon`/`klimaat`, zie Weer per plek; `…0029`:
   `stops.profiel` en `stops.leent_zich_voor`, zie Waar leent de reis zich voor; `…0030`: stemming `later`, zie `docs/schermen.md`; `…0031`:
-  `reis.dagverhalen`, `activiteiten.dagverhaal_id`, `reizen.highlights`, `stops.kort`, zie Dagverhalen).
+  `reis.dagverhalen`, `activiteiten.dagverhaal_id`, `reizen.highlights`, `stops.kort`, zie Dagverhalen; `…0032`: kaarten,
+  dagplannen en `reis.instellingen`, zie Kaarten en dagplannen).
   Hartjes, Onderweg, Bewerken onderweg en Noodnummers staan in
   `docs/schermen.md`.
 

@@ -43,6 +43,7 @@ const DATA_CACHES = ['reis-app-data', 'reis-app-fotos'];
 function clearAuthSession() {
   AUTH_ACCESS_TOKEN = ''; AUTH_REFRESH_TOKEN = ''; AUTH_EXPIRES_AT = 0;
   zetOpslag('reis_access_token', ''); zetOpslag('reis_refresh_token', ''); zetOpslag('reis_expires_at', '');
+  zetOpslag('reis-meenemen', ''); // afgevinkte spullen per dagplan (kaart.js)
   zetOpslag('reis-weer', ''); weerGewistOp = Date.now(); // weersverwachting per plek (zie haalVerwachting)
   const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
   if (sw) sw.postMessage({ type: 'wis-data' });
@@ -223,7 +224,10 @@ async function haalFotos(ids) {
 async function haalReizen() {
   const reizen = await sbFetch('reizen?select=id,slug,titel,jaar_label,ondertitel,stemming,status,status_label,kaart_status_label,nachten,start_datum,eind_datum,feiten,kaart_foto_id,hero_foto_id,volgorde&order=volgorde');
   if (isFout(reizen)) return reizen;
-  const [f, rol, profielen] = await Promise.all([haalFotos(reizen.map(r => r.kaart_foto_id || r.hero_foto_id)), haalRol(), haalProfielen()]);
+  // Ook de grote foto van de reis die het startscherm opent; alleen die, want offline zijn er geen andere bewaard.
+  const groot = Opmaak.uitgelichteReis(reizen, vandaagIso(true));
+  const fotoIds = reizen.map(r => r.kaart_foto_id || r.hero_foto_id).concat(groot ? groot.reis.hero_foto_id : []);
+  const [f, rol, profielen] = await Promise.all([haalFotos(fotoIds), haalRol(), haalProfielen()]);
   // Waar leent de reis zich voor (2026-10-28): per reis de scores en het tempo; zonder gegevens geen scores.
   // Een fout in het rekenen mag het startscherm nooit blokkeren.
   if (profielen) try {
@@ -244,7 +248,7 @@ async function haalReizen() {
   // Groep: na thuiskomst staat een gekozen reis bij "Al gemaakt" (O.groepOp), ook in de vergelijkingstabel.
   const groep = {}; reizen.forEach(r => { groep[r.id] = Opmaak.groepOp(r, vandaag); });
   if (vergelijk) vergelijk.forEach(x => { if (groep[x.id]) x.stemming = groep[x.id]; });
-  return { reizen: reizen, fotos: f.fotos, fotoFout: f.fout, vergelijk: vergelijk, smaak: smaak, actief: actief, beheerder: beheerder, groep: groep };
+  return { reizen: reizen, fotos: f.fotos, fotoFout: f.fout, vergelijk: vergelijk, smaak: smaak, actief: actief, uitgelicht: Opmaak.uitgelichteReis(reizen, vandaag), beheerder: beheerder, groep: groep };
 }
 // Plekscores en route voor de reiskaarten van het startscherm (voor iedereen). Gaat iets mis, dan null:
 // het startscherm werkt dan gewoon zonder scores.
@@ -313,14 +317,20 @@ async function voorlaadReis(slug) {
     const d = await haalReis(slug);
     if (!d || isFout(d)) return;
     const fotos = await Promise.all(Object.keys(d.fotos).map(id => d.fotos[id].url ? fetch(d.fotos[id].url, { mode: 'cors', credentials: 'omit' }).then(r => r.ok, () => false) : true));
-    if (!d.fotoFout && fotos.every(Boolean)) zetOpslag('reis-voorgeladen', stempel);
+    // Ook de eigen kaarten: die moeten het onderweg zonder internet doen.
+    const kaarten = await Promise.all(d.kaart.kaarten.map(k => k.url ? fetch(k.url, { mode: 'cors', credentials: 'omit' }).then(r => r.ok, () => false) : false));
+    if (!d.fotoFout && fotos.concat(kaarten).every(Boolean)) zetOpslag('reis-voorgeladen', stempel);
   } catch (e) { /* geen verbinding: de volgende keer */ }
 }
 // Blijft de app over middernacht open (of komt hij de volgende dag terug uit de achtergrond), dan opnieuw laden,
 // zodat Vandaag meeschuift. Niet bij een tijdreis (?vandaag=), die staat vast.
 const DAG_BIJ_START = Opmaak.datumIn(new Date());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !/[?&]vandaag=/.test(location.search) && Opmaak.datumIn(new Date()) !== DAG_BIJ_START) location.reload();
+  if (document.visibilityState === 'visible' && !/[?&]vandaag=/.test(location.search) && Opmaak.datumIn(new Date()) !== DAG_BIJ_START) {
+    // Onderweg begint een nieuwe dag op Vandaag, ook als er een ander scherm open stond.
+    if (document.querySelector('[data-scherm="vandaag"]')) history.replaceState(history.state, '', '#vandaag');
+    location.reload();
+  }
 });
 
 // ─── WEER (besluit gebruiker 2026-10-06) ───
@@ -361,11 +371,52 @@ async function vraagVerwachting(stop, oud) {
 // Alleen route, verblijven en activiteiten van een reis, vers van het netwerk (na het versturen van wijzigingen).
 // Dezelfde adressen als haalReis, zodat de service worker ook de offline kopie bijwerkt. Geen netwerk → fout.
 async function haalReisVers(reisId) {
-  const delen = await Promise.all(['route_punten', 'verblijven', 'activiteiten']
-    .map(t => sbFetch(t + '?select=*&reis_id=eq.' + reisId + '&order=volgorde', 'GET', null, null, { vers: true })));
-  const fout = delen.filter(isFout)[0];
+  const [delen, plannen] = await Promise.all([
+    Promise.all(['route_punten', 'verblijven', 'activiteiten'].map(t => sbFetch(t + '?select=*&reis_id=eq.' + reisId + '&order=volgorde', 'GET', null, null, { vers: true }))),
+    sbFetch('dagplannen?select=*&reis_id=eq.' + reisId, 'GET', null, null, { vers: true })]);
+  // Dagplannen: alleen als de tabel er niet is (404) zonder; elke andere fout telt, anders zou een net verstuurd plan uit beeld raken.
+  const fout = delen.concat(isFout(plannen) && plannen.status !== 404 ? [plannen] : []).filter(isFout)[0];
   if (fout) return fout;
-  return { route: delen[0], verblijven: delen[1], activiteiten: delen[2] };
+  return { route: delen[0], verblijven: delen[1], activiteiten: delen[2], dagplannen: isFout(plannen) ? null : plannen };
+}
+
+// ─── DATALAAG: KAARTEN EN DAGPLANNEN (migratie …0032) ───
+// Een extra: lukt (een deel van) het ophalen niet, dan werkt de reis gewoon zonder kaart of dagplan.
+async function haalKaart(reisId) {
+  const lijst = r => (isFout(r) || !Array.isArray(r) ? [] : r);
+  const [kaarten, punten, routes, plannen, inst] = await Promise.all([
+    sbFetch('kaarten?select=*&reis_id=eq.' + reisId), sbFetch('kaartpunten?select=*&reis_id=eq.' + reisId + '&order=volgorde'),
+    sbFetch('kaartroutes?select=*&reis_id=eq.' + reisId), sbFetch('dagplannen?select=*&reis_id=eq.' + reisId),
+    sbFetch('instellingen?select=naam,waarde&naam=eq.google_maps')]);
+  const urls = await tekenFotoUrls(lijst(kaarten).map(k => k.beeld_pad));
+  return { kaarten: lijst(kaarten).map(k => Object.assign({}, k, { url: (urls && urls[k.beeld_pad]) || null })),
+    punten: lijst(punten), routes: lijst(routes), dagplannen: lijst(plannen), sleutel: (lijst(inst)[0] || {}).waarde || null };
+}
+// Sleutel voor Google Maps, voor het hele gezin (staat dus niet in git). Leeg = weghalen.
+function zetKaartSleutel(sleutel) {
+  return sleutel ? sbWrite('instellingen?on_conflict=naam', 'POST', { naam: 'google_maps', waarde: sleutel }, 2, { Prefer: 'resolution=merge-duplicates,return=minimal' })
+    : sbWrite('instellingen?naam=eq.google_maps', 'DELETE');
+}
+// Kaartpakket van een reis inladen (JSON van Claude, met de plaatjes erin): eerst de plaatjes naar de opslag, dan de
+// rijen bijwerken op ID. Er wordt niets verwijderd en je eigen dagplannen (eigen) blijven staan. Opnieuw inladen mag.
+async function laadKaartpakket(tekst, reisId) {
+  const c = Opmaak.controleerKaartpakket(tekst, reisId);
+  if (c.fout) return { _error: true, message: c.fout };
+  for (const pad of Object.keys(c.beelden)) {
+    let beeld;
+    try { beeld = Uint8Array.from(atob(c.beelden[pad]), x => x.charCodeAt(0)); } catch (e) { return { _error: true, message: 'Een kaartbeeld in het pakket is beschadigd.' }; }
+    try {
+      const r = await fetch(SB_URL + '/storage/v1/object/' + FOTO_BUCKET + '/' + encodeURIComponent(pad), { method: 'POST', body: beeld,
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await huidigeAuthToken(), 'Content-Type': 'image/webp', 'x-upsert': 'true' } });
+      if (!r.ok) return { _error: true, message: 'Een kaartbeeld kon niet worden opgeslagen (fout ' + r.status + ').' };
+    } catch (e) { return { _error: true, message: 'Geen verbinding. Probeer het zo nog eens.' }; }
+  }
+  for (const t of Opmaak.KAARTTABELLEN) {
+    if (!c.tabellen[t].length) continue;
+    const r = await sbWrite(t + '?on_conflict=id', 'POST', c.tabellen[t], 2, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+    if (isFout(r)) return { _error: true, message: 'Inladen is gestopt bij ' + t + ': ' + (r.message || 'fout ' + r.status) };
+  }
+  return { ok: true };
 }
 
 // Eén reis met alles erbij, of null als die niet bestaat (of niet zichtbaar is).
@@ -377,9 +428,10 @@ async function haalReis(slug) {
   if (!reis) return null;
   // Dagverhalen (migratie …0031) tegelijk, maar apart: die tabel heeft geen kolom volgorde, en is een extra
   // (lukt het niet, dan is er gewoon geen Dag voor dag; de rest van de reis werkt).
-  const [delen, verhalen] = await Promise.all([
+  const [delen, verhalen, kaart] = await Promise.all([
     Promise.all(REIS_TABELLEN.map(t => sbFetch(t + '?select=*&reis_id=eq.' + reis.id + '&order=volgorde'))),
-    sbFetch('dagverhalen?select=*&reis_id=eq.' + reis.id + '&order=dag_in_plek')]);
+    sbFetch('dagverhalen?select=*&reis_id=eq.' + reis.id + '&order=dag_in_plek'),
+    haalKaart(reis.id)]);
   const fout = delen.filter(isFout)[0];
   if (fout) return fout;
   const d = {};
@@ -411,7 +463,7 @@ async function haalReis(slug) {
     sbFetch('verzekeringen?select=naam,alarmnummer,polisnummer,link&order=volgorde')]);
   return {
     reis: reis, stops: d.stops, dagen: d.dagen, route: d.route_punten, verblijven: d.verblijven,
-    activiteiten: d.activiteiten, budget: d.budget_posten, dagverhalen: dagverhalen, fotos: f.fotos, fotoFout: f.fout, gezin: gezin, smaak: smaak ? Opmaak.smaakScore(smaak.profiel) : {},
+    activiteiten: d.activiteiten, budget: d.budget_posten, dagverhalen: dagverhalen, fotos: f.fotos, fotoFout: f.fout, kaart: kaart, gezin: gezin, smaak: smaak ? Opmaak.smaakScore(smaak.profiel) : {},
     // Het verslag is een extra: lukt ophalen niet, dan werkt de reispagina gewoon (en meldt het verslag dat).
     verslagen: isFout(verslagen) ? [] : verslagen, verslagFout: isFout(verslagen),
     // Ook een extra: lukt het niet, dan meldt het blok Noodnummers dat (nooit een lege lijst zonder uitleg).

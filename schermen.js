@@ -2,7 +2,7 @@
 // startscherm met alle reizen, en de reispagina. Data komt uitsluitend via
 // de functies in app.js; tekstopmaak via opmaak.js.
 (function () {
-  var G = window.Reisgids, h = React.createElement, O = window.Opmaak;
+  var G = window.Reisgids, h = React.createElement, O = window.Opmaak, K = window.Reiskaarten;
   var nachtenTekst = O.nachtenTekst, prijsTekst = O.prijsTekst, kortNaam = O.kortNaam;
 
   function A(o, p) { return Object.assign({}, o, p); }
@@ -112,7 +112,22 @@
   }
   // "www.expedia.nl/…" → "expedia.nl": zie je meteen naar welke site de link gaat.
   function websiteNaam(url) { var m = /^https?:\/\/(?:www\.)?([^/]+)/i.exec(url || ''); return m ? m[1] : 'Website'; }
-  function naar(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  // Naar een onderdeel of een plek daarin. Staat het op een scherm van de reis dat nu dicht is, dan eerst dat scherm
+  // openen (Reispagina luistert naar 'reis-naar') en er zonder glijden heen springen.
+  function naar(id) {
+    var el = document.getElementById(id), scherm = el && el.closest('[data-scherm]');
+    if (!el) return;
+    if (scherm && scherm.hidden) window.dispatchEvent(new CustomEvent('reis-naar', { detail: { scherm: scherm.getAttribute('data-scherm'), id: id } }));
+    else el.scrollIntoView({ behavior: rustig() ? 'auto' : 'smooth', block: 'start' });
+  }
+  function rustig() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // Golfrand (decoratie): twee golven in de kleur van wat eronder komt (CSS: color).
+  var GOLF1 = 'M0 34Q100 14 200 34T400 34T600 34T800 34T1000 34T1200 34T1400 34T1600 34V80H0Z', GOLF2 = 'M0 30Q100 56 200 30T400 30T600 30T800 30T1000 30T1200 30T1400 30T1600 30V80H0Z';
+  function Golf(p) {
+    return h('div', { className: 'nv-golf' + (p.className ? ' ' + p.className : ''), 'aria-hidden': 'true' }, [GOLF2, GOLF1].map(function (d, i) {
+      return h('svg', { key: i, viewBox: '0 0 1600 80', preserveAspectRatio: 'none' }, h('path', { d: d }));
+    }));
+  }
   function reisUrl(slug) { return '?reis=' + encodeURIComponent(slug); }
 
   // Lege-staat voor een onderwerp zonder gegevens.
@@ -235,14 +250,15 @@
     var reizen = p.data.reizen;
     var groepen = REIS_GROEPEN;
     React.useEffect(function () { document.title = 'Onze reizen'; }, []);
+    var u = p.data.uitgelicht;
     return h(React.Fragment, null,
-      h('main', { className: 'nv-wrap' },
-        h('header', { className: 'nv-start__kop' },
+      u ? h(Uitgelicht, { u: u, foto: foto }) : null,
+      h('main', { className: 'nv-wrap nv-start' },
+        u ? null : h('header', { className: 'nv-start__kop' },
           h('span', { className: 'nv-label' }, 'Reisgids'),
           h('h1', null, 'Onze reizen'),
           h('p', null, 'De reizen die we nog gaan maken, en de reizen die we al gemaakt hebben.')),
         h(FotoMelding, { fout: p.data.fotoFout }),
-        p.data.actief ? h(NuOnderweg, { actief: p.data.actief }) : null,
         reizen.length ? null : h(Leeg, { herinnering: true, tekst: 'Er zijn nog geen reizen zichtbaar voor dit account. Is je account al toegevoegd aan de reisgids?' }),
         groepen.map(function (g) {
           // Groep: de stemming, maar een gekozen reis na thuiskomst bij "Al gemaakt" (O.groepOp, app.js).
@@ -260,6 +276,24 @@
         p.data.smaak ? h(Smaak, { smaak: p.data.smaak }) : null,
         p.data.vergelijk && p.data.vergelijk.length ? h(Vergelijk, { rijen: p.data.vergelijk }) : null),
       h(Voet, { onUitloggen: p.onUitloggen }));
+  }
+
+  // Opening van het startscherm (2026-12-22): de reis die nu loopt of als eerste komt, met grote foto, aftellen en de
+  // scores. Loopt de reis, dan gaat de knop naar Vandaag (dit was de kaart "Nu onderweg").
+  function Uitgelicht(p) {
+    var u = p.u, r = u.reis, nu = u.actief, f = p.foto(r.hero_foto_id);
+    if (!f.image) f = p.foto(r.kaart_foto_id);
+    return h('header', { className: 'nv-hero nv-hero--start' + (f.image ? '' : ' nv-hero--zonder') },
+      f.image ? h('img', { className: 'nv-hero__foto', src: f.image, alt: '' }) : null,
+      h('div', { className: 'nv-hero__in' },
+        h('h1', { className: 'nv-label' }, 'Onze reizen'),
+        h('h2', { className: 'nv-hero__titel' }, r.titel),
+        h('p', { className: 'nv-hero__tel' }, O.aftelTekst(u)),
+        h('p', { className: 'nv-hero__regel' }, [O.reisPeriode(r), nachtenTekst(r.nachten)].filter(Boolean).join(' · ')),
+        r.profiel ? h('div', { className: 'nv-hero__scores' }, h(ScoreBlok, { soort: 'kaart', scores: reisScores(r.profiel), tempo: r.tempo })) : null,
+        h('a', { className: 'nv-hero__knop', href: nu ? O.vandaagAdres(r.slug, location.search) : reisUrl(r.slug) }, nu ? 'Naar vandaag' : 'Bekijk de reis', PIJL)),
+      f.credit ? h(G.PhotoCredit, { by: f.credit }) : null,
+      h(Golf));
   }
 
   // Smaakprofiel (2026-10-06, alleen ouders = beheerder): per groep de soorten met de meeste hartjes; achteraf telt dubbel.
@@ -334,16 +368,6 @@
   }
 
   // ═════════════ onderweg (besluit gebruiker 2026-10-04) ═════════════
-  // Kaart bovenaan het startscherm tijdens een actieve reis (vanaf de dag vóór vertrek); één tik naar Vandaag.
-  function NuOnderweg(p) {
-    var a = p.actief, r = a.reis;
-    var dag = a.dagNr === 0 ? 'Morgen vertrekken we' : a.dagNr === a.dagen ? 'Laatste dag' : 'Dag ' + a.dagNr + ' van ' + a.dagen;
-    return h('a', { className: 'nv-nu', href: O.vandaagAdres(r.slug, location.search) },
-      h('span', { className: 'nv-label' }, a.dagNr === 0 ? 'Bijna op reis' : 'Nu onderweg'),
-      h('span', { className: 'nv-nu__titel' }, r.titel),
-      h('span', { className: 'nv-nu__dag' }, dag, h('span', { className: 'nv-nu__pijl', 'aria-hidden': true }, ' →')));
-  }
-
   // ── Weer per plek (besluit gebruiker 2026-10-06): verwachting van Open-Meteo, anders het klimaat van de plek. ──
   // Eigen iconen (het designsysteem heeft geen wolk of regen), lijn in de tekstkleur, zoals G.Icon.
   var WEER_PADEN = {
@@ -704,7 +728,12 @@
     var titel = x.dagNr === 0 ? 'Morgen vertrekken we' : x.laatsteDag ? 'Vandaag naar huis'
       : x.plek ? (x.slapen ? 'In ' : 'Onderweg naar ') + kortNaam(x.plek) : 'Onderweg';
     var sub = [O.dagLabel(x.datum), x.slapen && x.nachtenHier > 1 ? 'nacht ' + x.nachtNr + ' van ' + x.nachtenHier : null].filter(Boolean).join(' · ');
-    var v = x.slapen;
+    // Autorit zonder tijd: het vertrek uit het dagplan (kaart.js) in plaats van de gewoonte "~09:00".
+    function vertrekVan(r, dag) {
+      var plan = dag && !r.aankomst && r.vertrek && !r.punt.leg_vertrek && r.punt.stop_id === dag.s.id && K.planVan(p.p.kaart, dag.v.id);
+      return plan ? '~' + O.klokTekst(O.dagplanVan(plan).vertrek, true) : r.vertrek;
+    }
+    var v = x.slapen, planNu = p.plan && K.planVan(p.p.kaart, p.plan.v.id) ? p.plan : null;
     // Weer van vandaag (en morgen) op de plek waar we zijn; zonder verwachting het klimaat (O.weerVoorDag).
     var hier = stopOpId(p.stops || [], x.plekId), daar = stopOpId(p.stops || [], p.plekMorgen) || hier;
     var wv = useVerwachting(hier, true), wm = useVerwachting(daar, true);
@@ -712,7 +741,7 @@
     var weerMorgen = daar && O.weerVoorDag(daar, O.plusDagen(x.datum, 1), wm && wm.dagen);
     var morgen = [];
     if (m.uitchecken) morgen.push('Uitchecken bij ' + m.uitchecken.naam + (m.uitchecken.uitchecktijd ? ', uiterlijk ' + O.tijd(m.uitchecken.uitchecktijd) : ''));
-    m.routes.forEach(function (r, i) { morgen.push((r.naar ? 'Route naar ' + kortNaam(r.naar) : 'Route') + (r.vertrek ? ', vertrek ' + r.vertrek : '')); });
+    m.routes.forEach(function (r, i) { morgen.push((r.naar ? 'Route naar ' + kortNaam(r.naar) : 'Route') + (r.vertrek ? ', vertrek ' + vertrekVan(r, p.planMorgen) : '')); });
     m.activiteiten.forEach(function (a) { morgen.push((a.begin_tijd ? O.tijd(a.begin_tijd) + ' ' : '') + a.naam); });
     return h('section', { className: 'nv-blok nv-vandaag', id: 'vandaag' },
       h('div', { className: 'nv-wrap', style: { maxWidth: '760px' } },
@@ -723,7 +752,9 @@
           weerVandaag ? h(WeerRegel, { weer: weerVandaag, op: wv && wv.op }) : null),
         p.beheerder ? h(WijzigStand, { wz: p.wz }) : null,
         p.beheerder && x.dagNr > 1 && p.open ? h(VanGisteren, { open: p.open, vs: p.vs, gezin: p.gezin, wz: p.wz, reisId: p.reisId, plekGisteren: p.plekGisteren }) : null,
-        x.routes.length ? h(VandaagBlok, { titel: 'Route vandaag', icoon: 'arrow' }, x.routes.map(function (r) { return h(RouteRegel, { key: r.punt.id + (r.aankomst ? '-a' : ''), x: r, wz: p.wz, bewerk: p.beheerder }); })) : null,
+        planNu ? h(VandaagBlok, { titel: 'Plan van vandaag', icoon: 'pin' }, h('h4', { className: 'nv-vandaag__plannaam' }, planNu.v.titel),
+          h(DagplanVan, { key: planNu.v.id, p: p.p, v: planNu.v, s: planNu.s, plan: K.planVan(p.p.kaart, planNu.v.id), open: p.scherm })) : null,
+        x.routes.length ? h(VandaagBlok, { titel: 'Route vandaag', icoon: 'arrow' }, x.routes.map(function (r) { return h(RouteRegel, { key: r.punt.id + (r.aankomst ? '-a' : ''), x: A(r, { vertrek: vertrekVan(r, planNu) }), wz: p.wz, bewerk: p.beheerder }); })) : null,
         v ? h(VandaagBlok, { titel: 'Slapen vannacht', icoon: 'bed' },
           h('div', { className: 'nv-vandaag__regel' },
             h(Wijzigbaar, { tabel: 'verblijven', rij: v, naam: v.naam, wz: p.wz, bewerk: p.beheerder },
@@ -742,7 +773,8 @@
         x.laatsteDag ? null : h(VandaagBlok, { titel: 'Morgen', icoon: 'clock' },
           weerMorgen ? h(WeerRegel, { weer: weerMorgen, voor: daar !== hier ? kortNaam(daar.naam) + ': ' : null, op: wm && wm.op, klein: true }) : null,
           morgen.length ? h('ul', { className: 'nv-vandaag__morgen' }, morgen.map(function (t, i) { return h('li', { key: i }, t); }))
-            : h('p', { className: 'nv-muted' }, 'Nog niets gepland.')),
+            : p.planMorgen ? null : h('p', { className: 'nv-muted' }, 'Nog niets gepland.'),
+          p.planMorgen ? h('button', { type: 'button', className: 'nv-meer', onClick: function () { p.p.setPlanOpen(p.planMorgen.v.id); p.p.naarVerhaal(p.planMorgen.s.id, 'dag-' + p.planMorgen.v.id); } }, 'Bekijk het plan van morgen: ' + p.planMorgen.v.titel) : null),
         p.beheerder ? h(NieuweActiviteit, { wz: p.wz, reisId: p.reisId, datum: x.datum, plekId: x.plekId }) : null,
         x.dagNr > 0 && (p.beheerder || O.verslagVan(p.vs.rijen, x.datum, mijnId(), (p.gezin && p.gezin.leden) || []).anderen.length)
           ? h(VandaagBlok, { titel: 'Reisverslag', icoon: 'check' },
@@ -789,9 +821,9 @@
   }
 
   // ═════════════ reispagina ═════════════
-  // Opening van een reis (besluit gebruiker 2026-11-26): de foto met titel en één regel (O.startRegel), en daarop een
-  // halfdoorzichtig kader met de kop, "Stel je voor", de feiten en "Waar de reis zich voor leent". Vervangt de
-  // schermvullende foto, het blok "De reis" met eigen foto, de citaatfoto en de kop van Reisoverzicht.
+  // Opening van een reis: de foto met titel, periode en één regel (O.startRegel) en een golfrand; daaronder op papier
+  // de kop met "Stel je voor", de feiten en "Waar de reis zich voor leent" (nieuwe look 2026-12-22, in plaats van het
+  // halfdoorzichtige kader op de foto).
   // Niet meer getoond (blijft in de database): reizen.highlights, quote_tekst/quote_sub/quote_foto_id.
   function Opening(p) {
     var r = p.reis, f = p.foto(r.hero_foto_id), kop = (r.secties && r.secties.plekken) || {};
@@ -813,69 +845,65 @@
       h(ScoreBlok, { soort: 'vol', scores: reisScores(profiel), tempo: O.tempo(p.route, r.nachten) }),
       h('p', { className: 'nv-reisscore__noot' }, 'Op basis van de plekken, naar het aantal nachten. Doorreisplekken tellen niet mee.')) : null;
     var titel = O.tekstOf(kop.title).trim(), lede = O.tekstOf(r.lede).trim();
-    var links = titel || lede || feitEl, kader = links || scoreEl;
-    return h('header', { className: 'nv-opening' + (f.image ? '' : ' nv-opening--zonder'), id: 'reis' },
-      f.image && h('div', { className: 'nv-opening__foto' }, h('img', { src: f.image, alt: '' })),
-      h('div', { className: 'nv-opening__in' },
-        h('div', { className: 'nv-opening__kop' },
+    return h(React.Fragment, null,
+      h('header', { className: 'nv-hero' + (f.image ? '' : ' nv-hero--zonder'), id: 'reis' },
+        f.image ? h('img', { className: 'nv-hero__foto', src: f.image, alt: '' }) : null,
+        h('div', { className: 'nv-hero__in' },
           h('p', { className: 'nv-label' }, r.kicker || 'Reisgids'),
           // De periode tussen kicker en titel (besluit gebruiker 2026-12-08); de rest van de regel eronder.
-          O.reisPeriode(r) ? h('p', { className: 'nv-opening__periode' }, O.reisPeriode(r)) : null,
-          h('h1', null, r.titel),
-          h('p', { className: 'nv-opening__regel' }, O.startRegel(r, p.stops, !!O.reisPeriode(r)))),
-        // Links de kop, "Stel je voor" en de feiten (onderaan uitgelijnd), rechts de reisscore: even hoog, zonder lege vlakken.
-        kader ? h('section', { className: 'nv-kader' + (scoreEl && links ? '' : ' nv-kader--een'), 'aria-label': titel || 'Over deze reis' },
-          links ? h('div', { className: 'nv-kader__links' },
-            titel || lede ? h('div', null,
-              titel ? h('h2', { className: 'nv-kader__titel' }, titel) : null,
-              lede ? h('p', { className: 'nv-intro__lede' }, lede) : null) : null,
-            feitEl) : null,
-          scoreEl) : null),
-      f.credit && h(G.PhotoCredit, { by: f.credit }));
+          O.reisPeriode(r) ? h('p', { className: 'nv-hero__tel nv-hero__periode' }, O.reisPeriode(r)) : null,
+          h('h1', { className: 'nv-hero__titel' }, r.titel),
+          h('p', { className: 'nv-hero__regel' }, O.startRegel(r, p.stops, !!O.reisPeriode(r)))),
+        f.credit ? h(G.PhotoCredit, { by: f.credit }) : null,
+        h(Golf)),
+      titel || lede || feitEl || scoreEl ? h('section', { className: 'nv-wrap nv-intro', 'aria-label': titel || 'Over deze reis' },
+        h(Ornament),
+        titel ? h('h2', { className: 'nv-intro__titel' }, titel) : null,
+        lede ? h('p', { className: 'nv-intro__lede' }, lede) : null,
+        feitEl || scoreEl ? h('div', { className: 'nv-intro__twee' + (feitEl && scoreEl ? '' : ' nv-intro__twee--een') }, feitEl, scoreEl) : null) : null);
   }
 
-  // Smalle plakbalk: ← · huidig onderdeel · "Onderdelen" (raster van 3 kolommen, nooit horizontaal scrollen).
-  function Balk(p) {
-    var o = React.useState(false), open = o[0], setOpen = o[1], navRef = React.useRef(null), knopRef = React.useRef(null);
-    // Open raster: dicht bij Escape (focus terug op de knop) of een tik ernaast.
-    React.useEffect(function () {
-      if (!open) return;
-      function toets(e) { if (e.key === 'Escape') { setOpen(false); if (knopRef.current) knopRef.current.focus(); } }
-      function tik(e) { if (navRef.current && !navRef.current.contains(e.target)) setOpen(false); }
-      document.addEventListener('keydown', toets); document.addEventListener('pointerdown', tik);
-      return function () { document.removeEventListener('keydown', toets); document.removeEventListener('pointerdown', tik); };
-    }, [open]);
-    // Eerst het raster dicht, dan pas scrollen (gevonden in de proef: anders landt het onderdeel te laag).
-    // De focus gaat mee naar het gekozen onderdeel (toetsenbord, schermlezer), zonder extra sprong.
-    function kies(id) {
-      setOpen(false);
-      setTimeout(function () {
-        naar(id);
-        var el = document.getElementById(id);
-        if (el) { if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
-      }, 0);
+  // Menu onderin (nieuwe look 2026-12-22, in plaats van de plakbalk met hamburger): hoofdknoppen Nu, Reis, Plekken en
+  // Boekingen, daarboven de onderdelen van de gekozen groep. Elk onderdeel is een eigen scherm, dus nooit verder dan
+  // twee tikken en nooit zijwaarts schuiven. Groepen zonder zichtbaar onderdeel vallen weg.
+  var MENU = [['nu', 'Nu', 'sun', ['vandaag', 'verslag']], ['reis', 'Reis', 'reis', ['overzicht', 'dagvoordag']],
+    ['plekken', 'Plekken', 'pin', ['programma', 'doen']], ['boekingen', 'Boekingen', 'bed', ['slapen', 'kosten', 'nood']]];
+  function menuVan(secties) {
+    return MENU.map(function (g) {
+      var delen = g[3].map(function (id) { return secties.filter(function (s) { return s[0] === id; })[0]; }).filter(Boolean);
+      // Alleen het verslag (na de reis): dan heet de knop ook zo.
+      var los = g[0] === 'nu' && delen.length && delen[0][0] === 'verslag';
+      return { id: g[0], naam: los ? 'Verslag' : g[1], icoon: los ? 'village' : g[2], delen: delen };
+    }).filter(function (g) { return g.delen.length; });
+  }
+  function Menu(p) {
+    var groepen = menuVan(p.secties), laatst = React.useRef({});
+    var groep = groepen.filter(function (g) { return g.delen.some(function (s) { return s[0] === p.actief; }); })[0] || groepen[0];
+    laatst.current[groep.id] = p.actief;
+    // Hoofdknop: terug naar het onderdeel dat je daar het laatst open had.
+    function groepNaar(g) {
+      var id = laatst.current[g.id];
+      p.kies(g.delen.some(function (s) { return s[0] === id; }) ? id : g.delen[0][0]);
     }
-    var nu = p.secties.filter(function (s) { return s[0] === p.actief; })[0];
-    return h('nav', { className: 'nv-menubalk', 'aria-label': 'Onderdelen van deze reis', ref: navRef },
-      h('div', { className: 'nv-menubalk__rij' },
-        h('a', { href: './', className: 'nv-menubalk__terug', 'aria-label': 'Terug naar alle reizen' }, '←'),
-        h('span', { className: 'nv-menubalk__nu' }, nu ? nu[1] : p.titel),
-        // Hamburger: alleen het icoon (besluit gebruiker 2026-11-26), voor schermlezers "Onderdelen".
-        h('button', { type: 'button', ref: knopRef, className: 'nv-menubalk__open', 'aria-label': 'Onderdelen', 'aria-expanded': open, 'aria-controls': open ? 'menupaneel' : undefined,
-          onClick: function () { setOpen(!open); } },
-          h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': 'true' },
-            h('path', { d: 'M4 7h16M4 12h16M4 17h16' })))),
-      open ? h('div', { id: 'menupaneel', className: 'nv-menubalk__paneel' },
-        h('ul', { className: 'nv-menu__raster' }, p.secties.map(function (s) {
-          return h('li', { key: s[0] }, h('a', { href: '#' + s[0], className: 'nv-menu__knop', 'aria-current': p.actief === s[0] ? 'page' : undefined,
-            onClick: function (e) { e.preventDefault(); kies(s[0]); } }, s[1]));
-        }))) : null);
+    return h('nav', { className: 'nv-menu', 'aria-label': 'Onderdelen van deze reis' },
+      h(Golf, { className: 'nv-golf--menu' }),
+      h('div', { className: 'nv-menu__in' },
+        h('div', { className: 'nv-menu__sub' },
+          h('a', { href: './', className: 'nv-menu__terug', 'aria-label': 'Terug naar alle reizen' }, '←'),
+          groep.delen.map(function (s) {
+            return h('button', { key: s[0], type: 'button', className: 'nv-menu__deel', 'aria-current': s[0] === p.actief ? 'page' : undefined,
+              onClick: function () { p.kies(s[0]); } }, s[1]);
+          })),
+        h('div', { className: 'nv-menu__hoofd' }, groepen.map(function (g) {
+          return h('button', { key: g.id, type: 'button', className: 'nv-menu__groep', 'aria-current': g === groep ? 'true' : undefined, onClick: function () { groepNaar(g); } },
+            h(G.Icon, { name: g.icoon, size: 21 }), g.naam);
+        }))));
   }
 
   var FEITLABEL = { calendar: 'Wanneer', car: 'Route', plane: 'Reis', train: 'Reis', boat: 'Reis', bus: 'Reis', sun: 'Weer' };
 
 
-  // Overzicht = de reis in hoofdstukken (de reisscore staat sinds 2026-11-26 in het kader van de opening, de
+  // Overzicht = de reis in hoofdstukken (de reisscore staat sinds 2026-11-26 in de opening, de
   // tijdlijn in Route).
   function Overzicht(p) {
     return h('section', { className: 'nv-blok', id: 'overzicht' },
@@ -921,11 +949,15 @@
   }
 
   // De reis in hoofdstukken (besluit gebruiker 2026-11-24, in plaats van de sfeertegels): per plek de rit ernaartoe
-  // als stippellijn, een polaroid (om en om), nummer, naam, periode, de korte zin als citaat, de sterren/hartjes van
+  // als label op de weg, een polaroid, nummer, naam, periode, de korte zin als citaat, de sterren/hartjes van
   // de ideeën (zoals op de oude tegel) en de sprong naar Route (en later naar het dagverhaal).
   function Hoofdstukken(p) {
     var g = p.hart.g, na = p.herinnering || O.naReis(p.reis, p.vandaag);
     var route = (p.route || []).slice().sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); });
+    // De rit naar huis (laatste routepunt zonder plek) sluit de weg af.
+    var eind = route.length > 1 && !route[route.length - 1].stop_id ? route[route.length - 1] : null;
+    var thuis = eind && O.ritTekst(kortNaam(route[route.length - 2].naam), kortNaam(eind.naam), eind, na);
+    var wegRef = useWeg();
     // Teken + aantal; voor schermlezers een gewone zin (een naam op een kale span wordt niet altijd voorgelezen).
     function teller(n, groep, een, meer, wie) {
       return n ? h('span', null, h('span', { 'aria-hidden': true }, O.hartVorm(groep) + ' ' + n),
@@ -934,7 +966,7 @@
     return h('div', { className: 'nv-hoofdstukken' },
       h('div', { className: 'nv-hoofdstukken__kop' }, h(Ornament),
         h('h2', null, 'De reis in ' + p.stops.length + (p.stops.length === 1 ? ' hoofdstuk' : ' hoofdstukken'))),
-      h('ol', { className: 'nv-reisboek' }, p.stops.map(function (s, i) {
+      h('ol', { className: 'nv-reisboek', ref: wegRef }, p.stops.map(function (s, i) {
         var f = p.foto(s.foto_id);
         // De rit naar het eerste bezoek aan deze plek (O.ritTekst, ook zonder datum). Na de reis is er niets meer te meten.
         var k = route.findIndex(function (x) { return x.stop_id === s.id; }), leg = k > 0 ? route[k] : null;
@@ -945,10 +977,12 @@
         var zin = O.hoofdstukZin(s);
         var heeft = !!(p.perPlek && p.perPlek[s.id] && p.perPlek[s.id].tonen.length);
         return h('li', { key: s.id, className: 'nv-hst' + (i % 2 ? ' nv-hst--om' : '') },
+          h(Weg, { icoon: (leg && leg.leg_vervoer) || 'reis' }),
           ritTekst ? h('p', { className: 'nv-hst__rit' }, h('span', { className: 'nv-hst__ritlabel' }, h(G.Icon, { name: leg.leg_vervoer || 'reis', size: 18 }), h('span', null, ritTekst))) : h('div', { className: 'nv-hst__tussen' }),
           h('div', { className: 'nv-hst__rij' },
             h('figure', { className: 'nv-hst__foto' },
-              h('div', { className: 'nv-hst__beeld' }, f.image && h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit })),
+              h('div', { className: 'nv-hst__beeld' }, // De foto is ook aan te klikken; met het toetsenbord kan het met de knop ernaast.
+                f.image && h('img', { src: f.image, alt: '', loading: 'lazy', onClick: function () { p.kiesPlek(s.id); } }), f.credit && h(G.PhotoCredit, { by: f.credit })),
               h('figcaption', { 'aria-hidden': 'true' }, kortNaam(s.naam))),
             h('div', { className: 'nv-hst__tekst' },
               h('p', { className: 'nv-hst__nr', 'aria-hidden': 'true' }, (i + 1 < 10 ? '0' : '') + (i + 1)),
@@ -961,8 +995,48 @@
               h('p', { className: 'nv-hst__links' },
                 heeft && p.naarVerhaal ? h('button', { type: 'button', className: 'nv-hst__knop nv-hst__knop--hoofd', onClick: function () { p.naarVerhaal(s.id); } }, 'Lees het dagverhaal', h('span', { className: 'nv-onzichtbaar' }, ' van ' + kortNaam(s.naam)), PIJL) : null,
                 h('button', { type: 'button', className: 'nv-hst__knop nv-hst__knop--rand', onClick: function () { p.kiesPlek(s.id); } },
-                  'Bekijk in Route', h('span', { className: 'nv-onzichtbaar' }, ': ' + kortNaam(s.naam)), PIJL)))));
-      })));
+                  'Bekijk de plek', h('span', { className: 'nv-onzichtbaar' }, ': ' + kortNaam(s.naam)), PIJL)))));
+      }), thuis ? h('li', { key: 'thuis', className: 'nv-hst nv-hst--thuis' },
+        h('p', { className: 'nv-hst__rit' }, h('span', { className: 'nv-hst__ritlabel' }, h(G.Icon, { name: eind.leg_vervoer || 'reis', size: 18 }), h('span', null, thuis)))) : null));
+  }
+  // De weg langs de hoofdstukken (nieuwe look 2026-12-22, decoratie): per hoofdstuk een bocht die boven en onder in het
+  // midden begint, zodat de stukken vanzelf aansluiten, ook als een tekst langer is. Een wagentje (of vliegtuig, trein …,
+  // het vervoer van die rit) rijdt mee met het scrollen; useWeg zet alleen de plek ervan, zonder opnieuw te tekenen.
+  var WEG = 'M50 0C50 5 96 4 96 14C96 32 92 44 96 58C100 74 94 80 94 88C94 97 50 94 50 100';
+  function Weg(p) {
+    var pad = { d: WEG, fill: 'none', vectorEffect: 'non-scaling-stroke' };
+    return h('div', { className: 'nv-weg', 'aria-hidden': 'true' },
+      h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none' }, h('path', A(pad, { className: 'nv-weg__streep' }))),
+      h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', className: 'nv-weg__gereden' }, h('path', pad)),
+      h('span', { className: 'nv-weg__auto' }, h(G.Icon, { name: p.icoon, size: 22 })));
+  }
+  function useWeg() {
+    var ref = React.useRef(null);
+    React.useEffect(function () {
+      var klok = 0;
+      function teken() {
+        klok = 0;
+        var lijst = ref.current;
+        if (!lijst || !lijst.offsetParent) return; // onderdeel is nu dicht
+        var lijn = window.innerHeight * .55;
+        [].forEach.call(lijst.querySelectorAll('.nv-weg'), function (weg) {
+          var b = weg.getBoundingClientRect(), deel = b.height ? (lijn - b.top) / b.height : 0, hier = deel > 0 && deel < 1;
+          weg.classList.toggle('is-hier', hier);
+          weg.style.setProperty('--gereden', Math.max(0, Math.min(1, deel)) * 100 + '%');
+          if (!hier) return;
+          // De weg loopt alleen omlaag: halveren tot het punt op deze hoogte.
+          var pad = weg.querySelector('path'), van = 0, tot = pad.getTotalLength(), punt = null;
+          for (var i = 0; i < 12; i++) { var m = (van + tot) / 2; punt = pad.getPointAtLength(m); if (punt.y < deel * 100) van = m; else tot = m; }
+          weg.style.setProperty('--auto-x', punt.x + '%');
+        });
+      }
+      function vraag() { if (!klok) klok = requestAnimationFrame(teken); }
+      window.addEventListener('scroll', vraag, { passive: true });
+      window.addEventListener('resize', vraag);
+      teken();
+      return function () { window.removeEventListener('scroll', vraag); window.removeEventListener('resize', vraag); if (klok) cancelAnimationFrame(klok); };
+    }, []);
+    return ref;
   }
   // ═════════════ Dag voor dag (dagverhaal fase 5) ═════════════
   // Per plek (zelfde plek-tabs als Route) de dagverhalen uit reis.dagverhalen; een plek zonder verhalen toont de
@@ -1002,7 +1076,7 @@
       var l = knop.getBoundingClientRect().left - rij.getBoundingClientRect().left + rij.scrollLeft, r = l + knop.offsetWidth;
       var b = rij.getBoundingClientRect(), zichtbaar = b.bottom > 0 && b.top < window.innerHeight;
       if (l < rij.scrollLeft || r > rij.scrollLeft + rij.clientWidth) rij.scrollTo({ left: l - 16, behavior: zichtbaar ? 'smooth' : 'auto' });
-    }, [sid]);
+    }, [sid, p.open]); // ook bij het openen van dit scherm: dicht heeft de rij geen breedte
     var kop = h('div', { className: 'nv-kopblok' }, h('span', { className: 'nv-label' }, 'Dag voor dag'), h('h2', { className: 'nv-kop' }, 'Hoe de ', h('em', null, 'dagen'), ' eruitzien'));
     if (!s) return null;
     function kies(id, focus) {
@@ -1060,6 +1134,13 @@
               h('span', { className: 'nv-volgend__data' }, wanneerTekst(dagenVan(p.dagen, volgende.id)[0], volgende))),
             h(G.Icon, { name: 'arrow', size: 22, className: 'nv-volgend__pijl' })) : null)));
   }
+  // Dagplan (kaart.js) van een dagverhaal; op de aankomstdag begint het met de rit ernaartoe.
+  function DagplanVan(q) {
+    var p = q.p, r = p.route.slice().sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); });
+    var i = r.findIndex(function (x) { return x.stop_id === q.s.id; }), leg = r[i];
+    return h(K.Dagplan, { kaart: p.kaart, plan: q.plan, stop: q.s, open: q.open, wijzig: p.wijzigPlan,
+      aankomst: Number(q.v.dag_in_plek) === 1 && i > 0 ? { minuten: Number(leg.leg_minuten) || 0, van: kortNaam(r[i - 1].naam), vertrek: leg.leg_vertrek } : null });
+  }
   function Dag(q) {
     var v = q.v, p = q.p, s = q.s, datum = q.datum;
     var id = 'dag-' + v.id, uitgelicht = v.uitgelicht === true;
@@ -1088,8 +1169,14 @@
     var doen = acts.length || elders.length ? h('div', { className: 'nv-dag__doen' },
       acts.map(function (a) { return h(ActiviteitRij, { key: a.id, x: a, hart: p.hart }); }),
       elders.map(function (a) { return h('p', { key: 'm' + a.id, className: 'nv-melding' }, '‘' + O.tekstOf(a.naam) + '’ hoort bij dit verhaal, maar heeft een vaste datum (' + O.dagLabel(a.datum) + ') die gaat voor.'); })) : null;
+    var plan = K.planVan(p.kaart, v.id), open = p.planOpen === v.id;
+    var planEl = plan ? h('div', { className: 'nv-dag__plan' },
+      h('button', { type: 'button', className: 'nv-knop nv-dag__planknop', 'aria-expanded': open, onClick: function () { p.setPlanOpen(open ? null : v.id); } },
+        h(G.Icon, { name: 'pin', size: 18 }), open ? 'Sluit het dagplan' : 'Dagplan, kaart en fototips', h('span', { className: 'nv-onzichtbaar' }, ' van ' + titel)),
+      open && p.wijzigPlan ? h(WijzigStand, { wz: p.wz }) : null,
+      open ? h(DagplanVan, { p: p, v: v, s: s, datum: datum, plan: plan, open: p.open }) : null) : null;
     if (!uitgelicht) return h('article', { className: 'nv-dag nv-dag--compact', 'aria-labelledby': id },
-      kopEl, logEl, verhaal ? h('p', { className: 'nv-dag__zin' }, verhaal) : null, tipsEl, doen);
+      kopEl, logEl, verhaal ? h('p', { className: 'nv-dag__zin' }, verhaal) : null, tipsEl, planEl, doen);
     return h('article', { className: 'nv-dag nv-dag--uit' + (q.om ? ' nv-dag--om' : ''), 'aria-labelledby': id },
       h(Ornament), kopEl, logEl,
       f.image ? h('figure', { className: 'nv-polaroid' + (kant ? ' nv-polaroid--' + kant : '') },
@@ -1098,7 +1185,7 @@
         // Geen foto: een ouder ziet het gestreepte vlak als werkpunt; de rest van het gezin ziet gewoon geen foto.
         : p.beheerder ? h('figure', { className: 'nv-polaroid nv-polaroid--leeg' + (kant ? ' nv-polaroid--' + kant : ''), 'aria-hidden': 'true' },
           h('div', { className: 'nv-polaroid__foto' }, 'Foto van deze dag: nog toevoegen'), h('figcaption', null, '')) : null,
-      verhaal ? h('p', { className: 'nv-dag__verhaal' }, verhaal) : null, tipsEl, doen);
+      verhaal ? h('p', { className: 'nv-dag__verhaal' }, verhaal) : null, tipsEl, planEl, doen);
   }
 
   // Pijl achter een knoptekst: niet voorlezen.
@@ -1209,6 +1296,8 @@
             tips.length ? h(G.TipNote, { title: 'Tips voor ' + kortNaam(s.naam), items: tips }) : null,
             // Bewerken onderweg: dezelfde melding als op Vandaag (nog niet verstuurd, geweigerd).
             p.bewerk ? h(WijzigStand, { wz: p.wz }) : null,
+            // Kaart rond het verblijf met tips, foto- en droneplekken (besluit gebruiker 2026-12-22).
+            h(K.Plekkaart, { key: 'kaart-' + s.id, stop: s, kaart: p.kaart, activiteiten: p.activiteiten, hart: p.hart, ActiviteitRij: ActiviteitRij, open: p.open }),
             // Alles rond een plek bij elkaar (besluit gebruiker 2026-10-04): de activiteiten van deze plek met hartjes.
             hier.length ? h('div', { className: 'nv-plekdoen' },
               h('span', { className: 'nv-label' }, p.herinnering ? 'Wat we deden' : 'Te doen in ' + kortNaam(s.naam)),
@@ -1510,8 +1599,8 @@
     var kop = (p.reis.secties && p.reis.secties.doen) || {};
     var hart = p.hart, g = hart.g;
     var fs = React.useState('alles'), filter = fs[0], setFilter = fs[1];
-    // Verlanglijstje standaard ingeklapt (besluit gebruiker 2026-12-08); "Wat we deden" na de reis blijft open.
-    var uk = React.useState(false), uitgeklapt = uk[0] || p.herinnering, setUitgeklapt = uk[1];
+    // Het verlanglijstje is sinds 2026-12-22 een eigen scherm en staat daar open (was ingeklapt op de lange pagina).
+    var uk = React.useState(true), uitgeklapt = uk[0] || p.herinnering, setUitgeklapt = uk[1];
     // Verlanglijstje: ideeën alleen met minstens één hartje of ster, geboekt e.d. altijd (besluit gebruiker 2026-10-04).
     // De stand bij het laden telt mee, zodat iets dat je hier ontzet niet meteen verdwijnt en je het kunt terugzetten.
     // Bij een afgeronde reis (Wat we deden) of zonder gezinsdata blijft alles staan.
@@ -1564,7 +1653,7 @@
         p.budget.length ? h(G.BudgetSummary, { categories: p.budget.map(O.budgetRegel), note: r.budget_notitie || undefined }) : h(Leeg, { herinnering: p.herinnering, tekst: 'Nog geen kosten bekend.' })));
   }
 
-  // Noodnummers (besluit gebruiker 2026-10-06): ingeklapt onderaan een reis die nog komt of loopt, per land (meer
+  // Noodnummers (besluit gebruiker 2026-10-06): eigen scherm bij een reis die nog komt of loopt, per land (meer
   // landen: met de plekken erbij), de ambassade en de reisverzekering. Voor het hele gezin; geen gezondheidsinformatie.
   // 24/7-contactcenter van Buitenlandse Zaken (netherlandsworldwide.nl/contact, gecontroleerd 2026-10-18).
   var BUZA = { nummer: '+31 247 247 247', label: 'Ministerie van Buitenlandse Zaken, 24/7', uitleg: 'Voor Nederlanders in nood in het buitenland', tel: 'tel:+31247247247' };
@@ -1577,8 +1666,8 @@
         x.tel ? h('a', { className: 'nv-nood__nummer', href: x.tel }, inhoud) : h('span', { className: 'nv-nood__nummer' }, inhoud),
         x.uitleg ? h('span', { className: 'nv-nood__uitleg' }, x.uitleg) : null);
     }
-    return h('section', { className: 'nv-wrap', id: 'nood', style: { maxWidth: '760px' } },
-      h('details', { className: 'nv-vergelijk nv-nood' },
+    return h('section', { className: 'nv-blok', id: 'nood' }, h('div', { className: 'nv-wrap', style: { maxWidth: '760px' } },
+      h('details', { className: 'nv-vergelijk nv-nood', open: true },
         h('summary', null,
           h('span', { className: 'nv-label' }, 'Voor als het misgaat'),
           h('span', { className: 'nv-vergelijk__titel' }, 'Noodnummers')),
@@ -1608,7 +1697,7 @@
               v.polisnummer ? h('span', { className: 'nv-nood__uitleg' }, 'Polisnummer ', h('strong', null, v.polisnummer)) : null,
               O.veiligeLink(v.link) ? h('a', { className: 'nv-nood__uitleg', href: O.veiligeLink(v.link), target: '_blank', rel: 'noopener noreferrer' }, 'Website') : null);
           })))
-          : p.beheerder && !n.fout ? h('p', { className: 'nv-muted' }, 'Reisverzekering nog niet ingevuld: geef Claude de naam, het nummer van de alarmcentrale en het polisnummer.') : null));
+          : p.beheerder && !n.fout ? h('p', { className: 'nv-muted' }, 'Reisverzekering nog niet ingevuld: geef Claude de naam, het nummer van de alarmcentrale en het polisnummer.') : null)));
   }
 
   // Elke reis dezelfde onderdelen, ook als er (nog) niets in staat.
@@ -1622,7 +1711,7 @@
   // wijzigingen van de andere ouder erin en heeft de offline kopie de nieuwste stand). Alleen het laatst gestarte
   // ophalen telt, en alleen als er sindsdien niets is opgeslagen.
   function useWijzigingen(data) {
-    var b = React.useState(function () { return { route: data.route, verblijven: data.verblijven, activiteiten: data.activiteiten }; }), basis = b[0], setBasis = b[1];
+    var b = React.useState(function () { return { route: data.route, verblijven: data.verblijven, activiteiten: data.activiteiten, dagplannen: data.kaart.dagplannen }; }), basis = b[0], setBasis = b[1];
     var t = React.useState(0), setTik = t[1];
     var u = React.useState('ok'), opslag = u[0], setOpslag = u[1];
     var volg = React.useRef(0), laatsteOpslag = React.useRef(0);
@@ -1636,7 +1725,7 @@
         haalReisVers(data.reis.id).then(function (vers) {
           if (mijn !== volg.current || laatsteOpslag.current > start || !vers || isFout(vers)) return;
           vergeetVerzondenWijzigingen(startIso);
-          setBasis({ route: vers.route, verblijven: vers.verblijven, activiteiten: vers.activiteiten });
+          setBasis(function (o) { return { route: vers.route, verblijven: vers.verblijven, activiteiten: vers.activiteiten, dagplannen: vers.dagplannen || o.dagplannen }; });
         });
       }
       window.addEventListener('reis-wijziging-verstuurd', bij);
@@ -1661,6 +1750,7 @@
       route: O.pasWijzigingenToe(basis.route, 'route_punten', w, ik),
       verblijven: O.pasWijzigingenToe(basis.verblijven, 'verblijven', w, ik),
       activiteiten: O.pasWijzigingenToe(basis.activiteiten, 'activiteiten', w, ik),
+      dagplannen: O.pasWijzigingenToe(basis.dagplannen, 'dagplannen', w, ik),
       wijzig: function (tabel, id, velden) { return klaar(zetWijziging(tabel, id, velden)); },
       voegToe: function (rij) { return klaar(nieuweActiviteit(rij)); },
       verwerp: function () { wisGeweigerdeWijzigingen(); setOpslag('ok'); tik(); },
@@ -1688,7 +1778,7 @@
     var onderweg = O.actieveReis([r], vandaag);
     // Wijzigen in de app: alleen ouders; onderweg alles uit O.WIJZIGBAAR, vóór de reis alleen contact (O.bewerkFase).
     var wz = A(useWijzigingen(data0), { fase: gezin.beheerder ? O.bewerkFase(r, vandaag) : null });
-    var data = A(data0, { route: wz.route, verblijven: wz.verblijven, activiteiten: wz.activiteiten });
+    var data = A(data0, { route: wz.route, verblijven: wz.verblijven, activiteiten: wz.activiteiten, kaart: A(data0.kaart, { dagplannen: wz.dagplannen }) });
     var pk = React.useState(function () {
       var hier = onderweg && O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven }, vandaag).plekId;
       return hier || (stops[0] && stops[0].id);
@@ -1697,7 +1787,7 @@
     // erboven van hoogte en springt de pagina weg (gevonden in de rooktest, 2026-11-25).
     var vpk = React.useState(plekId), verhaalPlekId = vpk[0], setVerhaalPlekId = vpk[1];
     React.useEffect(function () { document.title = r.titel + ' · Onze reizen'; }, [r.titel]);
-    // Vanuit een hoofdstuk ("Bekijk in Route"): naar Route, pas nadat de nieuwe plek getekend is (en de tabrij al goed staat).
+    // Vanuit een hoofdstuk ("Bekijk de plek"): naar Route, pas nadat de nieuwe plek getekend is (en de tabrij al goed staat).
     // Binnen het programma: alleen terug naar het paneel als je al voorbij het begin bent.
     var np = React.useState(0), naarProgramma = np[0], setNaarProgramma = np[1];
     React.useEffect(function () { if (naarProgramma) naar('plek-paneel'); }, [naarProgramma]);
@@ -1722,6 +1812,7 @@
     var perPlek = verhalenPerPlek(stops, data.route, verhalen);
     var metVerhalen = stops.some(function (s) { return perPlek[s.id].tonen.length > 0; });
     // Naar Dag voor dag (vanuit een hoofdstuk of "Volgend hoofdstuk"): pas scrollen als de nieuwe plek getekend is.
+    var po = React.useState(null), planOpen = po[0], setPlanOpen = po[1]; // hooguit één dagplan open in Dag voor dag
     var nv = React.useState(0), naarVerhaal = nv[0], setNaarVerhaal = nv[1];
     // Doel: de banner van de plek (begin van het hoofdstuk), of bij de wissel Dagen | Route meteen de dagen zelf, zoals
     // Route op het plek-paneel landt (besluit gebruiker 2026-12-08).
@@ -1736,25 +1827,55 @@
     }
     var secties = (onderweg ? [['vandaag', 'Vandaag']] : []).concat(SECTIES.slice(0, 1), metVerhalen ? [['dagvoordag', 'Dag voor dag']] : [],
       SECTIES.slice(1, 4), toonVerslag ? [['verslag', 'Verslag']] : [], SECTIES.slice(4));
-    var a = React.useState(null), actief = a[0], setActief = a[1];
-    // De lijst kan later groeien (Verslag als de verslagen binnen zijn, straks Dag voor dag): de scroll-spy leest altijd de actuele.
-    var sectiesRef = React.useRef(secties); sectiesRef.current = secties;
+    if (O.bewerkFase(r, vandaag)) secties = secties.concat([['nood', 'Nood']]);
+    // Eén onderdeel tegelijk (nieuwe look 2026-12-22). Dichte onderdelen blijven bestaan (hidden), zodat een halve
+    // wijziging, een gekozen plek of een filter niet verdwijnt. Het onderdeel staat in het adres (#slapen): herladen
+    // en de kaart op het startscherm (#vandaag) openen meteen het goede scherm.
+    var heeftSectie = function (id) { return secties.some(function (s) { return s[0] === id; }); };
+    var a = React.useState(function () { var id = location.hash.slice(1); return heeftSectie(id) ? id : 'overzicht'; }), gekozen = a[0], setGekozen = a[1];
+    var actief = heeftSectie(gekozen) ? gekozen : 'overzicht';
+    var nu = React.useRef(actief); nu.current = actief;
+    var hoogte = React.useRef({}), doel = React.useRef(null), begin = React.useRef(actief), sectiesRef = React.useRef(secties); sectiesRef.current = secties;
+    // bovenaan: niet terug naar waar je was, maar naar het begin (een link naar het onderdeel).
+    function open(id, naarId, bovenaan, terug) {
+      var zelfde = id === nu.current;
+      hoogte.current[nu.current] = window.scrollY;
+      doel.current = { id: naarId || null, y: bovenaan || zelfde || id === 'vandaag' ? 0 : hoogte.current[id] || 0, zacht: zelfde };
+      if (zelfde) return spring();
+      // Een nieuw scherm komt in de geschiedenis: de terugknop van de telefoon gaat naar het vorige scherm.
+      if (!terug) history.pushState(null, '', '#' + id);
+      setGekozen(id);
+    }
+    // Pas scrollen als het nieuwe scherm getekend is: naar het gevraagde stuk, of waar je daar gebleven was.
+    function spring() {
+      var d = doel.current; doel.current = null;
+      if (!d) return;
+      var el = d.id && document.getElementById(d.id);
+      if (el) el.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: d.y, behavior: d.zacht && !rustig() ? 'smooth' : 'auto' });
+      // De focus gaat mee naar het gevraagde stuk of het scherm (toetsenbord, schermlezer), zonder extra sprong.
+      var focus = el || document.querySelector('[data-scherm="' + nu.current + '"]');
+      if (focus) { if (!focus.hasAttribute('tabindex')) focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
+      window.dispatchEvent(new Event('scroll'));
+    }
+    React.useLayoutEffect(spring, [actief]);
     React.useEffect(function () {
-      function bijScroll() {
-        var huidige = null, secties = sectiesRef.current;
-        secties.forEach(function (s) { var el = document.getElementById(s[0]); if (el && el.getBoundingClientRect().top < 140) huidige = s[0]; });
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) huidige = secties[secties.length - 1][0];
-        setActief(huidige);
-      }
-      window.addEventListener('scroll', bijScroll, { passive: true });
-      bijScroll();
-      // Vanaf de kaart "Nu onderweg" (of het openen onderweg): meteen naar Vandaag.
-      if (onderweg && location.hash === '#vandaag') setTimeout(function () { naar('vandaag'); }, 0);
+      function bij(e) { open(e.detail.scherm, e.detail.id === e.detail.scherm ? null : e.detail.id, true); }
+      function terug() { var id = location.hash.slice(1); open(sectiesRef.current.some(function (s) { return s[0] === id; }) ? id : begin.current, null, false, true); }
+      // Zelf de scrollstand bewaren: de browser kent de losse schermen niet.
+      var stand = history.scrollRestoration;
+      history.scrollRestoration = 'manual';
+      window.addEventListener('reis-naar', bij);
+      window.addEventListener('popstate', terug);
       // Offline: de hele reis met foto's alvast op de telefoon (ook hier, want onderweg sla je het startscherm over,
       // en het doorsturen breekt het voorladen daar af). Hooguit één keer per dag (voorlaadReis).
       if (onderweg) voorlaadReis(r.slug);
-      return function () { window.removeEventListener('scroll', bijScroll); };
+      return function () { window.removeEventListener('reis-naar', bij); window.removeEventListener('popstate', terug); history.scrollRestoration = stand; };
     }, []);
+    // Eén scherm: kop met de naam van de reis (Reis zelf heeft de grote foto) en het onderdeel.
+    function scherm(id, inhoud) {
+      return h('div', { key: id, 'data-scherm': id, hidden: actief !== id, tabIndex: -1, className: 'nv-scherm' }, inhoud);
+    }
 
     // Hartje = "was leuk" na de reis: afgerond (herinnering) of na thuiskomst (O.naReis); onderweg vanaf de dag of de plek.
     var hart = useHartjes(data.gezin, { herinnering: r.stemming === 'herinnering' || O.naReis(r, vandaag), vandaag: onderweg ? vandaag : null,
@@ -1763,27 +1884,41 @@
       verblijven: data.verblijven, budget: data.budget, activiteiten: data.activiteiten, dagverhalen: verhalen, hart: hart, foto: maakFoto(data.fotos), kiesPlek: kiesPlek,
       naarVerhaal: metVerhalen ? function (id, doel) { kiesVerhaal(id, true, doel); } : null, perPlek: perPlek,
       // Bewerken: alleen ouders; onderweg alles, vóór de reis alleen contact (besluit gebruiker 2026-10-18).
-      wz: wz, bewerk: !!wz.fase, vandaag: vandaag };
+      wz: wz, bewerk: !!wz.fase, vandaag: vandaag,
+      kaart: data.kaart, planOpen: planOpen, setPlanOpen: setPlanOpen,
+      // Dagplan aanpassen: ouders, tot en met de reis zelf; null = terug naar het advies.
+      wijzigPlan: wz.fase ? function (id, eigen) { return wz.wijzig('dagplannen', id, { eigen: eigen }); } : null };
+    // Het dagverhaal van een datum (voor het plan op Vandaag en de sprong naar morgen).
+    function verhaalOp(datum) {
+      for (var i = 0; i < stops.length; i++) {
+        var aankomst = aankomstVan(data.route, data.dagen, stops[i].id);
+        var v = perPlek[stops[i].id].tonen.filter(function (x) { return O.verhaalDatum(aankomst, x.dag_in_plek) === datum; })[0];
+        if (v) return { v: v, s: stops[i], datum: datum };
+      }
+      return null;
+    }
     return h(FotoCtx.Provider, { value: p.foto },
-      h(Opening, p),
-      h(Balk, { secties: secties, actief: actief, titel: r.titel }),
+      actief === 'overzicht' ? null : h('h1', { className: 'nv-paginakop' }, r.titel),
       h('main', null,
         data.fotoFout && h('div', { className: 'nv-wrap' }, h(FotoMelding, { fout: data.fotoFout })),
-        onderweg ? h(Vandaag, { dag: O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven, activiteiten: data.activiteiten,
+        onderweg ? scherm('vandaag', h(Vandaag, { dag: O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven, activiteiten: data.activiteiten,
           hartjes: hart.g.hartjes || [], smaak: data.smaak }, vandaag), hart: hart, beheerder: !!gezin.beheerder, reisId: r.id, vs: vs, gezin: gezin, wz: wz,
           // Weer: de plek van vandaag en die van morgen (na een reisdag een andere plek).
           stops: stops, plekMorgen: O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven }, O.plusDagen(vandaag, 1)).plekId,
           open: O.openVanGisteren({ reis: r, route: data.route, verblijven: data.verblijven, activiteiten: data.activiteiten }, vandaag),
-          plekGisteren: O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven }, O.plusDagen(vandaag, -1)).plek }) : null,
-        h(Overzicht, p),
-        metVerhalen ? h(DagVoorDag, A(p, { plekId: verhaalPlekId, verhalen: verhalen, kiesVerhaal: kiesVerhaal, beheerder: !!gezin.beheerder,
-          na: p.herinnering || O.naReis(r, vandaag) })) : null,
-        h(Programma, A(p, { plekId: plekId })), h(Slapen, p), h(Doen, p),
-        toonVerslag ? h(Reisverslag, { reis: r, vs: vs, gezin: gezin, dagen: verslagDagen, plekken: plekken, beheerder: !!gezin.beheerder, vandaag: onderweg ? vandaag : null }) : null,
-        h(Kosten, p),
+          plekGisteren: O.dagOverzicht({ reis: r, stops: stops, route: data.route, verblijven: data.verblijven }, O.plusDagen(vandaag, -1)).plek,
+          p: p, scherm: actief === 'vandaag', plan: verhaalOp(vandaag), planMorgen: verhaalOp(O.plusDagen(vandaag, 1)) })) : null,
+        scherm('overzicht', h(React.Fragment, null, h(Opening, p), h(K.Reiskaart, A(p, { open: actief === 'overzicht' })),
+          h(Overzicht, p), wz.fase ? h('div', { className: 'nv-wrap' }, h(K.KaartInstellen, { kaart: data.kaart, reisId: r.id })) : null)),
+        metVerhalen ? scherm('dagvoordag', h(DagVoorDag, A(p, { plekId: verhaalPlekId, verhalen: verhalen, kiesVerhaal: kiesVerhaal, beheerder: !!gezin.beheerder,
+          na: p.herinnering || O.naReis(r, vandaag), open: actief === 'dagvoordag' }))) : null,
+        scherm('programma', h(Programma, A(p, { plekId: plekId, open: actief === 'programma' }))), scherm('slapen', h(Slapen, p)), scherm('doen', h(Doen, p)),
+        toonVerslag ? scherm('verslag', h(Reisverslag, { reis: r, vs: vs, gezin: gezin, dagen: verslagDagen, plekken: plekken, beheerder: !!gezin.beheerder, vandaag: onderweg ? vandaag : null })) : null,
+        scherm('kosten', h(Kosten, p)),
         // Noodnummers alleen bij een reis die nog komt of loopt (niet bij een herinnering of na thuiskomst).
-        O.bewerkFase(r, vandaag) ? h(Noodnummers, { stops: stops, nood: data.nood, beheerder: !!gezin.beheerder }) : null),
-      h(Voet, { tekst: r.titel, onUitloggen: props.onUitloggen }));
+        O.bewerkFase(r, vandaag) ? scherm('nood', h(Noodnummers, { stops: stops, nood: data.nood, beheerder: !!gezin.beheerder })) : null),
+      h(Voet, { tekst: r.titel, onUitloggen: props.onUitloggen }),
+      h(Menu, { secties: secties, actief: actief, kies: function (id) { open(id); } }));
   }
 
   // ═════════════ app: welk scherm ═════════════

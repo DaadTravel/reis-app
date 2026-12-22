@@ -1,7 +1,7 @@
 // Service worker: installeerbaar en onderweg zonder bereik te gebruiken.
 // Verhoog CACHE bij elke wijziging aan de app (CLAUDE.md), anders blijft
 // de oude versie in gebruik.
-const CACHE = 'reis-app-v57';
+const CACHE = 'reis-app-v59';
 // De app heeft een eigen domein (daadtravel.github.io), maar voor de
 // zekerheid ruimt hij alleen caches met dit voorvoegsel op.
 const VOORVOEGSEL = 'reis-app-';
@@ -14,7 +14,7 @@ const FOTO_PAD = '/storage/v1/object/sign/reis-fotos/';
 const TRAAG_MS = 6000;
 
 const SCHIL = [
-  './', 'index.html', 'app.js', 'opmaak.js', 'schermen.js', 'thema.css', 'app.css',
+  './', 'index.html', 'app.js', 'opmaak.js', 'kaart.js', 'schermen.js', 'thema.css', 'app.css',
   'ds/bundle.js', 'ds/bundle.css', 'manifest.json',
   'iconen/icoon-192.png', 'iconen/icoon-512.png', 'iconen/icoon-maskable-512.png', 'iconen/apple-touch-icon.png',
   'fonts/lettertypes.css',

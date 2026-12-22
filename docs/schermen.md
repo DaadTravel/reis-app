@@ -7,6 +7,11 @@ vervoersopties en fotocredits toont.
 
 ## Startscherm en onderdelen in detail
 
+- **Startscherm opent met de grote foto** (`Uitgelicht`, besluit gebruiker
+  2026-12-22) van de reis die nu loopt, anders de eerstvolgende gekozen reis
+  met een vertrekdatum (`O.uitgelichteReis`): aftellen (`O.aftelTekst`),
+  periode, scores en één knop. Geen gekozen reis: gewone kop "Onze reizen".
+  Daaronder de reiskaarten per groep (losse ronde vormen).
 - Adres `./` = startscherm, `?reis=<slug>` = reispagina.
 - `app.js` doet auth (inloggen, sessie verversen, uitloggen, wachtwoord
   instellen na uitnodigingslink) en de datalaag (`sbFetch`/`sbWrite`,
@@ -54,27 +59,36 @@ onderdelen: `docs/geschiedenis.md`). Datamodel en schrijfregels:
   tonen), `O.hoofdstukZin`, `O.reisSamenvatting` ("Roadtrip · 11 dagen ·
   3 plekken"; Roadtrip alleen als elke rit met gekozen vervoer de auto is)
   en `O.activiteitBijDag` (vaste datum gaat voor, afwijking melden).
-- **Opening** (besluit gebruiker 2026-11-26, na mockup
-  `bron/dagverhaal/mockup-start/`): de reis begint met de foto, titel en één
-  regel (`O.startRegel`: periode · dagen · nachten · plekken) en daarop een
-  halfdoorzichtig kader (`nv-opening`, `nv-kader`, 86 % papier + blur) met de
-  kop, de lede, het feitenblok (`dl`: Wanneer, Route/Reis, Weer, Ideeën,
-  Stand; zonder "Wanneer" als er reisdatums zijn) en de reisscore; vanaf
-  820 px links kop + feiten, rechts de reisscore. De periode
-  (`O.reisPeriode`, "10 mei – 20 mei") staat sinds 2026-12-08 tussen kicker
-  en titel, de regel eronder zonder periode (`O.startRegel(r, stops, true)`).
-- **Overzicht = alleen de hoofdstukken** (component `Hoofdstukken`, in plaats
-  van de vroegere tegels): polaroid om en om, korte zin als citaat, de rit als
-  stippellijn ertussen met een label erop (`nv-hst__ritlabel`), de
-  ★/♥-tellers. "Lees het dagverhaal" is een gevulde knop, "Bekijk in Route"
+- **Opening** (nieuwe look, besluit gebruiker 2026-12-22, vervangt het
+  halfdoorzichtige kader van 2026-11-26): grote foto met kicker, periode
+  (`O.reisPeriode`), titel en één regel (`O.startRegel(r, stops, true)`),
+  met golfrand (`nv-hero`, `Golf`). Daaronder op papier (`nv-intro`) de kop,
+  de lede, het feitenblok (`dl`: Wanneer, Route/Reis, Weer, Ideeën, Stand;
+  zonder "Wanneer" als er reisdatums zijn) en de reisscore; vanaf 820 px
+  feiten en reisscore naast elkaar. Zonder foto: effen lagune.
+- **Overzicht = opening plus de hoofdstukken** (component `Hoofdstukken`):
+  een slingerende weg (`Weg`, per hoofdstuk één bocht die boven en onder in
+  het midden aansluit) met een wagentje dat meerijdt met het scrollen
+  (`useWeg`; toont het vervoer van die rit). Per hoofdstuk de rit als label op
+  de weg (`nv-hst__ritlabel`), een polaroid, korte zin als citaat en de
+  ★/♥-tellers; onderaan de rit naar huis. **Alle polaroids even groot, elk
+  met een eigen speelse hoek** (`--draai`, besluit gebruiker 2026-12-22).
+  "Lees het dagverhaal" is een gevulde knop, "Bekijk de plek" (naar Route)
   een omlijnde.
-- **Menu** = smalle plakbalk (← · huidig onderdeel · knop "Onderdelen") die
-  een raster van 3 kolommen openklapt (geen raster dat blijft plakken: kost
-  op een telefoon te veel ruimte); een 7e knop (Vandaag of Verslag) gewoon
-  links op een nieuwe rij. De menuknop is een hamburger (alleen icoon,
-  `aria-label` "Onderdelen").
+- **Menu onderin** (component `Menu`, besluit gebruiker 2026-12-22, vervangt
+  de plakbalk met hamburger): hoofdknoppen Nu (Vandaag, Verslag; alleen als
+  die er zijn), Reis (Overzicht, Dag voor dag), Plekken (Route, Doen) en
+  Boekingen (Slapen, Kosten, Nood), met daarboven de onderdelen van die groep
+  en ← naar alle reizen. Nooit zijwaarts schuiven; liggend en vanaf 820 px op
+  één regel.
+- **Elk onderdeel is een eigen scherm** (`data-scherm`, dicht = `hidden`,
+  nooit uit de boom: een halve wijziging of keuze blijft staan). Het open
+  scherm staat in het adres (`#slapen`) en in de geschiedenis: de terugknop
+  van de telefoon gaat naar het vorige scherm. Springen doe je altijd met
+  `naar(id)`: staat het doel op een dicht scherm, dan opent dat eerst. Terug
+  op een scherm kom je waar je gebleven was, behalve bij Vandaag.
 - **Knop Dag voor dag alleen bij een reis met dagverhalen** (reizen zonder
-  houden 5 knoppen, geen dubbele inhoud met Route). `haalReis` haalt
+  houden alleen Overzicht onder Reis, geen dubbele inhoud met Route). `haalReis` haalt
   `dagverhalen` apart (geen kolom volgorde; fout = gewoon geen Dag voor dag)
   met hun foto's.
 - **Dag voor dag** (onderdeel `DagVoorDag`, tussen Overzicht en Route):
@@ -105,9 +119,8 @@ onderdelen: `docs/geschiedenis.md`). Datamodel en schrijfregels:
   wisselknop (`Wissel`) naar dezelfde plek in het andere onderdeel; beide
   kanten landen op de inhoud (Route op `plek-paneel`, Dagen op
   `verhaal-paneel`, niet op de banner; v56).
-- **Achtergrond:** onderdelen wisselen automatisch om en om papier/zand
-  (`main > .nv-blok:nth-child(odd of …)`, Vandaag telt niet mee;
-  `--blok-bg` voor plakkende tabs en de bannerrand).
+- **Achtergrond:** overal papier (het afwisselen met zand verviel met de
+  losse schermen).
 - **Lokaal testen:** `bron/apptest/dagverhaal-test.js` (`&geenverhalen=1`,
   `&concept=1`, `&verhaalmonkey=1`). Instructie en proefversie staan in
   `bron/dagverhaal/` (gitignored).
@@ -123,19 +136,53 @@ onderdelen: `docs/geschiedenis.md`). Datamodel en schrijfregels:
 - Praktische gegevens (`Contact`) staan als vaste velden met label (Geboekt
   via, Boekingscode, Adres, Telefoon, E-mail, Website met domeinnaam), daarna
   de notitie; een notitie met " · " wordt een lijstje.
-- Het verlanglijstje in Doen is standaard ingeklapt ("Toon het
-  verlanglijstje (N)"; "Wat we deden" na de reis blijft open).
+- Het verlanglijstje staat open sinds Doen een eigen scherm is (2026-12-22;
+  daarvoor ingeklapt); "Verberg het verlanglijstje (N)" klapt het dicht.
 - Het info-venster toont `activiteiten.ophaalpunt` als "Startpunt: …"
   (Google Maps) onder Duur/Kosten/Let op, voor iedereen (`O.infoVan` →
   `startpunt`).
+
+## Kaarten en dagplannen (besluit gebruiker 2026-12-22)
+
+Alles in `kaart.js`; rekenwerk met tests in `opmaak.js` (`O.dagSchema`,
+`O.kaartVenster`, `O.kaartXY`, `O.leesLijn`), data via `haalKaart`.
+
+- **Routekaart** (`Reiskaart`, Overzicht, tussen opening en hoofdstukken):
+  genummerde plekken, de rit van verblijf naar verblijf, per rit een
+  kaartje. Zonder kaartbeeld én zonder Google-sleutel: niets.
+- **Kaart per plek** (`Plekkaart`, Route): verblijf, te doen, tips,
+  foto- en droneplekken als lagen; tik = reistijd vanaf het verblijf, en bij
+  een activiteit het hartje en de info (`ActiviteitRij`).
+- **Dagplan** (`Dagplan`): in Dag voor dag achter een knop (hooguit één
+  open), op Vandaag altijd open. Onderdelen Dagplan, Foto en drone
+  (droneadvies, objectieven, plekken met beste tijd) en Meenemen (vinkjes per
+  telefoon, weg bij uitloggen).
+- **Plan wijzigen**: ouders, tot en met de reis. Bewaart in
+  `dagplannen.eigen` via dezelfde wachtrij als de andere wijzigingen (werkt
+  dus offline); "Terug naar het advies" maakt `eigen` weer leeg. Een vaste
+  vertrektijd in de route gaat voor het advies; zonder vaste tijd toont
+  "Route vandaag" het vertrek uit het plan.
+- **Google of offline**: de knoppen Kaart, Satelliet, 3D en Offline gelden
+  voor alle kaarten en worden per toestel onthouden. Zonder internet, zonder
+  sleutel of bij een geweigerde sleutel altijd de eigen kaart. Er is één
+  Google-kaart die verhuist naar het vlak dat in beeld is, en hij laadt pas
+  dan (minder aanvragen). Alleen dan ook gemeten reistijden (Routes API,
+  zonder files, deze sessie bewaard); anders schattingen met ±.
+- **Google Maps instellen**: ouders, onder Overzicht → Kaart instellen. De
+  sleutel staat in `reis.instellingen` en geldt voor het hele gezin. Beperk hem
+  bij Google tot het domein zonder pad (`https://daadtravel.github.io/*`, met
+  pad werken de reistijden niet) en tot Maps JavaScript API en Routes API, met
+  een daglimiet.
+- Het droneadvies is ons eigen oordeel, geen toestemming; de link gaat naar
+  de officiële kaart van het land (`dagplannen.drone_link`).
 
 ## Vandaag, reisverslag en offline onderweg
 
 - **Onderweg** (besluit gebruiker 2026-10-04). Een gekozen reis (geboekt of
   betaald) is **actief** van de dag vóór vertrek t/m de dag van thuiskomst
-  (`O.actieveReis`). Dan staat er bovenaan het startscherm een kaart "Nu
-  onderweg" (`NuOnderweg`, class `nv-nu`) en op de reispagina "Vandaag"
-  vooraan in de balk. **De app opent dan meteen op Vandaag** (besluit
+  (`O.actieveReis`). Dan opent het startscherm met die reis ("Dag 7 van 24", knop
+  "Naar vandaag"; `Uitgelicht`) en staat op de reispagina "Nu" met Vandaag
+  vooraan in het menu. **De app opent dan meteen op Vandaag** (besluit
   gebruiker 2026-10-18, `O.openOpVandaag`/`O.vandaagAdres`, andere
   parameters zoals `?vandaag=` gaan mee): alleen de eerste keer laden per
   tabblad of keer starten (vlag `reis-naar-vandaag` in sessionStorage,

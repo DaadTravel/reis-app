@@ -38,6 +38,10 @@
   --leuk-was-soft: var(--status-betaald-soft);
   --leuk-beide: var(--status-optie);
   --leuk-beide-soft: var(--status-optie-soft);
+  /* kaarten (2026-12-22): fotoplek, droneplek, en het water van de eigen kaart als het plaatje nog laadt; te doen = terracotta, tip = lagoon, verblijf = ink */
+  --kaart-foto: #8a5f10;
+  --kaart-drone: #4b3f7a;
+  --kaart-water: #9fd0dc;
   /* maten en letters (designsysteem) */
   --space-1: 4px;
   --space-2: 8px;
