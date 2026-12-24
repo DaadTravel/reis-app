@@ -318,11 +318,14 @@
   function Reiskaart(p) {
     var st = useStand(), k = p.kaart, stops = p.stops;
     var r = p.route.slice().sort(function (a, b) { return (a.volgorde || 0) - (b.volgorde || 0); });
-    var g = useState(1), gekozen = Math.min(g[0], r.length - 1), setGekozen = g[1], d = useState(false), dichtbij = d[0], setDichtbij = d[1];
+    var g = useState(null), gekozen = Math.min(g[0] == null ? O.eersteEtappe(r) : g[0], r.length - 1), setGekozen = g[1], d = useState(false), dichtbij = d[0], setDichtbij = d[1];
     useEffect(function () { if (k.sleutel !== stand.sleutel) zetStand({ sleutel: k.sleutel }); }, [k.sleutel]);
     var thuis = O.kaartPunt(k.punten.filter(function (x) { return x.soort === 'thuis'; })[0]);
-    // Plek van een routepunt: het verblijf, anders de plek zelf; zonder plek is het thuis.
-    var plek = r.map(function (x) {
+    // Plek van een routepunt: het verblijf, anders de plek zelf. Zonder plek: thuis (eerste en laatste) of een
+    // tussenpunt zoals een luchthaven, waarvan we de coördinaten niet kennen.
+    function tussenpunt(x, i) { return !x.stop_id && i > 0 && i < r.length - 1; }
+    var plek = r.map(function (x, i) {
+      if (tussenpunt(x, i)) return null;
       if (!x.stop_id) return thuis;
       return O.kaartPunt(k.punten.filter(function (q) { return q.soort === 'verblijf' && q.stop_id === x.stop_id; })[0]) || O.kaartPunt(stops.filter(function (s) { return s.id === x.stop_id; })[0]);
     });
@@ -341,6 +344,7 @@
     }).filter(function (l) { return l && l.punten.length > 1 && l.punten.every(Boolean); });
     var nr = 0, spelden = [];
     r.forEach(function (x, i) {
+      if (tussenpunt(x, i)) return;
       var eerder = spelden.filter(function (s) { return s.sleutel === (x.stop_id || 'thuis'); })[0];
       if (x.stop_id && !eerder) nr++;
       if (eerder) { if (i === gekozen) eerder.aan = true; if (!x.stop_id) eerder.kies = function () { setGekozen(i); }; return; }
@@ -348,24 +352,26 @@
       spelden.push({ id: x.id, sleutel: x.stop_id || 'thuis', ll: plek[i], soort: x.stop_id ? 'doen' : 'verblijf', nr: x.stop_id ? nr : null, icoon: 'village', naam: O.kortNaam(x.naam), aan: i === gekozen, kies: function () { setGekozen(Math.max(1, i)); } });
     });
     lijnen.sort(function (a, b) { return (b.zacht ? 1 : 0) - (a.zacht ? 1 : 0); }); // de gekozen rit bovenop
-    var km = r.reduce(function (n, x) { return n + (Number(x.leg_km) || 0); }, 0);
+    var vlucht = O.vliegt(leg), metVlucht = r.some(O.vliegt);
+    var km = r.reduce(function (n, x) { return n + (O.vliegt(x) ? 0 : Number(x.leg_km) || 0); }, 0);
     var passend = dichtbij ? [plek[gekozen - 1], plek[gekozen]].filter(Boolean) : bekend;
+    if (!passend.length) passend = bekend; // een vlucht naar een luchthaven: beide kanten zonder coördinaten
     function stap(n) { setGekozen((gekozen - 1 + n + r.length - 1) % (r.length - 1) + 1); }
     return h('section', { className: 'nv-blok nv-reiskaart', id: 'routekaart' }, h('div', { className: 'nv-wrap nv-reiskaart__in' },
-      h('div', { className: 'nv-reiskaart__kop' }, h('h2', { className: 'nv-kop' }, 'Van bed ', h('em', null, 'naar bed')),
-        h('p', { className: 'nv-tekst nv-muted' }, (km ? '± ' + Math.round(km).toLocaleString('nl-NL') + ' km langs ' : 'Langs ') + stops.length + (stops.length === 1 ? ' plek' : ' plekken') + '. Tik op een nummer voor de rit ernaartoe.')),
+      h('div', { className: 'nv-reiskaart__kop' }, h('h2', { className: 'nv-kop' }, metVlucht ? 'Van plek ' : 'Van bed ', h('em', null, metVlucht ? 'naar plek' : 'naar bed')),
+        h('p', { className: 'nv-tekst nv-muted' }, (km ? '± ' + Math.round(km).toLocaleString('nl-NL') + (metVlucht ? ' km (zonder de vluchten) langs ' : ' km langs ') : 'Langs ') + stops.length + (stops.length === 1 ? ' plek' : ' plekken') + '. Tik op een nummer voor de rit ernaartoe.')),
       h('div', { className: 'nv-reiskaart__kaart' }, h(Kaartvlak, { id: 'reis', label: 'Kaart met de route van de reis', kaart: beeld, spelden: spelden, lijnen: lijnen, passend: passend, beeld: dichtbij ? 'rit' + gekozen : 'alles', hoog: true })),
       h('div', { className: 'nv-reiskaart__kaartje' },
         h('div', { className: 'nv-kaartkaartje' }, foto.image ? h('img', { src: foto.image, alt: '', loading: 'lazy' }) : null,
           h('div', { 'aria-live': 'polite' },
-            h('p', { className: 'nv-muted' }, 'Rit ' + gekozen + ' van ' + (r.length - 1) + ', vanaf ' + O.kortNaam(r[gekozen - 1].naam)),
+            h('p', { className: 'nv-muted' }, O.etappeKop(r, gekozen)),
             h('h3', null, O.kortNaam(leg.naam)),
-            h('p', null, [meting ? meting.km.toLocaleString('nl-NL', { maximumFractionDigits: 0 }) + ' km' : leg.leg_km != null ? Math.round(leg.leg_km) + ' km' : null, meting ? O.reistijd(meting.minuten) + ' volgens Google, zonder files' : O.reistijd(leg.leg_minuten, true)].filter(Boolean).join(', ')),
+            h('p', null, [meting ? meting.km.toLocaleString('nl-NL', { maximumFractionDigits: 0 }) + ' km' : leg.leg_km != null ? Math.round(leg.leg_km) + ' km' : null, meting ? O.reistijd(meting.minuten) + ' volgens Google, zonder files' : O.reistijd(leg.leg_minuten, !vlucht || leg.leg_benadering) + (vlucht && leg.leg_minuten != null ? ' vliegen' : '')].filter(Boolean).join(', ')),
             slaap ? h('p', { className: 'nv-muted' }, 'Slapen: ' + slaap.naam) : null)),
         h('div', { className: 'nv-kaartknoppen' },
-          h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Vorige rit', onClick: function () { stap(-1); } }, '‹'),
-          h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Volgende rit', onClick: function () { stap(1); } }, '›'),
-          h('button', { type: 'button', className: 'nv-knop nv-knop--mini', 'aria-pressed': dichtbij, onClick: function () { setDichtbij(!dichtbij); } }, dichtbij ? 'Hele route' : 'Zoom op deze rit'),
+          h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Vorige etappe', onClick: function () { stap(-1); } }, '‹'),
+          h('button', { type: 'button', className: 'nv-pijl', 'aria-label': 'Volgende etappe', onClick: function () { stap(1); } }, '›'),
+          vlucht && !dichtbij ? null : h('button', { type: 'button', className: 'nv-knop nv-knop--mini', 'aria-pressed': dichtbij, onClick: function () { setDichtbij(!dichtbij); } }, dichtbij ? 'Hele route' : 'Zoom op deze rit'),
           leg.leg_vervoer === 'car' ? h(Navigeer, { href: O.routeLink(plek[gekozen - 1], plek[gekozen]), tekst: 'Rit in Google Maps' }) : null,
           stop ? h('button', { type: 'button', className: 'nv-knop nv-knop--mini', onClick: function () { p.kiesPlek(stop.id); } }, 'Bekijk de plek') : null))));
   }

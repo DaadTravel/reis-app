@@ -810,6 +810,20 @@
     if (auto.some(function (l) { return l.leg_km == null; })) return null;
     return auto.reduce(function (som, l) { return som + Number(l.leg_km); }, 0);
   }
+  // Routekaart: waar je begint met bladeren. Start de reis met een vlucht, dan bij de eerste rit daarna
+  // (besluit gebruiker 2026-12-24); alleen vluchten → de eerste. De vlucht zelf blijft te zien met ‹.
+  function vliegt(leg) { return !!leg && leg.leg_vervoer === 'plane'; }
+  function eersteEtappe(route) {
+    for (var i = 1; i < route.length; i++) if (!vliegt(route[i])) return i;
+    return 1;
+  }
+  // Kop van een etappe: "Vlucht vanaf X", anders "Rit 2 van 8, vanaf X". Vluchten tellen niet mee als rit.
+  function etappeKop(route, i) {
+    var van = kortNaam(route[i - 1].naam);
+    if (vliegt(route[i])) return 'Vlucht vanaf ' + van;
+    var ritten = route.slice(1).filter(function (l) { return !vliegt(l); });
+    return 'Rit ' + (ritten.indexOf(route[i]) + 1) + ' van ' + ritten.length + ', vanaf ' + van;
+  }
   // Feiten bovenaan een reis (besluit gebruiker 2026-10-02). De periode komt uit de reisdatums; bij de
   // auto komen de route-km erbij en, als ingevuld, de gereden km (achteraf van de teller, inclusief
   // ritjes ter plekke). Overige feiten (vlucht, weer) blijven tekst.
@@ -1142,7 +1156,7 @@
     uitgelichteReis: uitgelichteReis, aftelTekst: aftelTekst, kenmerkTekst: kenmerkTekst, kamersTekst: kamersTekst, reisPeriode: reisPeriode, groepOp: groepOp, startRegel: startRegel, ritTekst: ritTekst, activiteitBijDag: activiteitBijDag, reisSamenvatting: reisSamenvatting, hoofdstukZin: hoofdstukZin, verhaalDatum: verhaalDatum, verhaalKop: verhaalKop, ritRegel: ritRegel, kantelKant: kantelKant, verhalenVanPlek: verhalenVanPlek, dagLabel: dagLabel, plekPeriode: plekPeriode, langeDatum: langeDatum, kortDatum: kortDatum, euro: euro, prijsTekst: prijsTekst,
     nachtenTekst: nachtenTekst, reistijd: reistijd, vervoerOpties: vervoerOpties, reistijdBereik: reistijdBereik, optieTekst: optieTekst, optiesKop: optiesKop, tekstOf: tekstOf, hartjesVan: hartjesVan, hartjesTekst: hartjesTekst, hartVorm: hartVorm, telVormen: telVormen, isIdee: isIdee, sorteerTeDoen: sorteerTeDoen, opVerlanglijst: opVerlanglijst, slaapStand: slaapStand, slaapStandTekst: slaapStandTekst, splitsMoment: splitsMoment, magAchteraf: magAchteraf, naReis: naReis, smaakprofiel: smaakprofiel, smaakScore: smaakScore, pastBijOns: pastBijOns, aankomstPlekken: aankomstPlekken, vergelijk: vergelijk, datumIn: datumIn, plusDagen: plusDagen, actieveReis: actieveReis, dagOverzicht: dagOverzicht,
     openVanGisteren: openVanGisteren, volgTijd: volgTijd, WIJZIGBAAR: WIJZIGBAAR, valideerWijziging: valideerWijziging, bewerkFase: bewerkFase, wijzigVelden: wijzigVelden, wijzigWachtrijLees: wijzigWachtrijLees, pasWijzigingenToe: pasWijzigingenToe,
-    verblijfKenmerken: verblijfKenmerken, wachtrijLees: wachtrijLees, verslagDagen: verslagDagen, verslagVan: verslagVan, verslagExport: verslagExport, VERVOERNAAM: VERVOERNAAM, beoordelingTekst: beoordelingTekst, kortNaam: kortNaam,
+    verblijfKenmerken: verblijfKenmerken, wachtrijLees: wachtrijLees, verslagDagen: verslagDagen, verslagVan: verslagVan, verslagExport: verslagExport, VERVOERNAAM: VERVOERNAAM, vliegt: vliegt, eersteEtappe: eersteEtappe, etappeKop: etappeKop, beoordelingTekst: beoordelingTekst, kortNaam: kortNaam,
     openOpVandaag: openOpVandaag, vandaagAdres: vandaagAdres, noodnummers: noodnummers, weerOpslagLees: weerOpslagLees, weerIcoonSoort: weerIcoonSoort, klimaatPeriode: klimaatPeriode, datumsVan: datumsVan, weerSoort: weerSoort, leesVerwachting: leesVerwachting, verwachtingMogelijk: verwachtingMogelijk, weerVoorDag: weerVoorDag, weerTekst: weerTekst, licentieUrl: licentieUrl, fotoCredit: fotoCredit, veiligeLink: veiligeLink, infoVan: infoVan,
     budgetRegel: budgetRegel, tijd: tijd, ritTijden: ritTijden, tijdvak: tijdvak, activiteitWanneer: activiteitWanneer,
     verblijfPeriode: verblijfPeriode, telLink: telLink, statusLabel: statusLabel, inSlapen: inSlapen,

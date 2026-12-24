@@ -150,6 +150,10 @@ Alles in `kaart.js`; rekenwerk met tests in `opmaak.js` (`O.dagSchema`,
 - **Routekaart** (`Reiskaart`, Overzicht, tussen opening en hoofdstukken):
   genummerde plekken, de rit van verblijf naar verblijf, per rit een
   kaartje. Zonder kaartbeeld én zonder Google-sleutel: niets.
+  Start de reis met een vlucht, dan begint het kaartje bij de eerste rit
+  daarna; een vlucht heet "Vlucht" en telt niet mee als rit (besluit
+  gebruiker 2026-12-24). Een tussenpunt zonder plek (luchthaven) krijgt geen
+  speld: we kennen de coördinaten niet.
 - **Kaart per plek** (`Plekkaart`, Route): verblijf, te doen, tips,
   foto- en droneplekken als lagen; tik = reistijd vanaf het verblijf, en bij
   een activiteit het hartje en de info (`ActiviteitRij`).

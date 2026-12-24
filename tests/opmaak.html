@@ -1081,6 +1081,13 @@
   });
   test('dagSchema en dagplanVan: rommel → geen fout', [1, { eigen: false, vertrek: 600, stops: [] }], function () { return [O.dagSchema({ plan: { stops: 'x' }, punten: null, routes: null, verblijf: hotelT }).rijen.length, O.dagplanVan(null)]; });
   test('routeLink: alleen coördinaten, tussenpunten en vervoer', 'https://www.google.com/maps/dir/?api=1&origin=10.5%2C20.5&destination=10.4%2C20.5&waypoints=10.6%2C20.5&travelmode=walking', function () { return O.routeLink([10.5, 20.5], [10.4, 20.5], [[10.6, 20.5]], 'lopen'); });
+  var vliegreis = [{ naam: 'Thuis' }, { naam: 'Luchthaven Zee (ZEE)', leg_vervoer: 'plane' }, { naam: 'Dorp', leg_vervoer: 'car' }, { naam: 'Haven', leg_vervoer: 'boat' }, { naam: 'Thuis', leg_vervoer: 'plane' }];
+  test('eersteEtappe: na de vlucht; zonder vlucht of met alleen vluchten de eerste', [2, 1, 1, 1], function () {
+    return [vliegreis, [{ naam: 'A' }, { naam: 'B', leg_vervoer: 'car' }], [{ naam: 'A' }, { naam: 'B', leg_vervoer: 'plane' }], []].map(O.eersteEtappe);
+  });
+  test('etappeKop: vlucht heet vlucht en telt niet mee als rit', ['Vlucht vanaf Thuis', 'Rit 1 van 2, vanaf Luchthaven Zee', 'Rit 2 van 2, vanaf Dorp', 'Vlucht vanaf Haven'], function () {
+    return [1, 2, 3, 4].map(function (i) { return O.etappeKop(vliegreis, i); });
+  });
   test('controleerKaartpakket: andere reis, vreemde rij, vreemd beeld en geen JSON worden geweigerd', [true, true, true, true], function () {
     var goed = { soort: 'reis-kaartpakket', versie: 1, reis_id: 'r' };
     return ['x', JSON.stringify(Object.assign({}, goed, { reis_id: 'q' })), JSON.stringify(Object.assign({}, goed, { kaartpunten: [{ id: '1', reis_id: 'q' }] })), JSON.stringify(Object.assign({}, goed, { beelden: { '../x': 'a' } }))].map(function (t) { return !!O.controleerKaartpakket(t, 'r').fout; });
