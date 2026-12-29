@@ -626,14 +626,17 @@
     var a = p.x;
     var tijd = [a.begin_tijd ? O.tijd(a.begin_tijd) : '', a.eind_tijd ? O.tijd(a.eind_tijd) : ''].filter(Boolean).join(' – ');
     var betaal = a.status === 'betaald' || a.status === 'geboekt';
-    return h('div', { className: 'nv-vandaag__regel' },
-      h(Wijzigbaar, { tabel: 'activiteiten', rij: a, naam: a.naam, wz: p.wz, bewerk: p.bewerk },
-        h('p', { className: 'nv-vandaag__hoofd' }, h(G.Icon, { name: a.icoon || 'calendar', size: 18 }),
+    var io = React.useState(false), fotos = useActiviteitFotos(a), info = O.infoVan(a, p.bewerk ? 'volwassene' : 'tiener');
+    return h('div', { className: 'nv-vandaag__regel' + (fotos.length ? ' nv-act--duim' : '') },
+      h(ActiviteitFoto, { x: a, fotos: fotos, onOpen: function () { io[1](true); } }),
+      info && io[0] ? h(InfoVenster, { x: a, info: info, onSluit: function () { io[1](false); } }) : null,
+      h('div', { className: 'nv-vandaag__inhoud' }, h(Wijzigbaar, { tabel: 'activiteiten', rij: a, naam: a.naam, wz: p.wz, bewerk: p.bewerk },
+        h('p', { className: 'nv-vandaag__hoofd' }, fotos.length ? null : h(G.Icon, { name: a.icoon || 'calendar', size: 18 }),
           O.veiligeLink(a.link) ? h('a', { href: a.link, target: '_blank', rel: 'noopener noreferrer' }, a.naam) : a.naam),
         tijd ? h('p', { className: 'nv-vandaag__tijd' }, tijd) : null,
         betaal ? h(BetaalStatus, { status: a.status }) : null,
         h(Notitie, { tekst: a.notitie }),
-        h(Contact, { ophaalpunt: a.ophaalpunt, telefoon: a.telefoon, email: a.email, via: a.geboekt_via, boekingscode: a.boekingscode })));
+        h(Contact, { ophaalpunt: a.ophaalpunt, telefoon: a.telefoon, email: a.email, via: a.geboekt_via, boekingscode: a.boekingscode }))));
   }
 
   function tijdVan(x) { var t = x && Date.parse(x.gewijzigd); return isNaN(t) ? 0 : t; }
@@ -1304,8 +1307,8 @@
               h(HartMelding, { hart: p.hart, stil: true }),
               (toonAlles ? hier : hier.slice(0, TE_DOEN_EERST)).map(function (a) {
                 // Geplande activiteiten kan een ouder onderweg wijzigen; ideeën niet (die hebben hartjes, geen tijden).
-                return O.isIdee(a) || !p.bewerk ? h(ActiviteitRij, { key: a.id, x: a, hart: p.hart })
-                  : h(Wijzigbaar, { key: a.id, tabel: 'activiteiten', rij: a, naam: a.naam, wz: p.wz, bewerk: true }, h(ActiviteitRij, { x: a, hart: p.hart }));
+                return O.isIdee(a) || !p.bewerk ? h(ActiviteitRij, { key: a.id, x: a, hart: p.hart, groot: true })
+                  : h(Wijzigbaar, { key: a.id, tabel: 'activiteiten', rij: a, naam: a.naam, wz: p.wz, bewerk: true }, h(ActiviteitRij, { x: a, hart: p.hart, groot: true }));
               }),
               hier.length > TE_DOEN_EERST ? h('button', { type: 'button', className: 'nv-meer', 'aria-expanded': toonAlles, onClick: function () { setToonAlles(!toonAlles); } },
                 toonAlles ? 'Toon minder' : 'Toon nog ' + (hier.length - TE_DOEN_EERST)) : null) : null,
@@ -1475,6 +1478,20 @@
     return { g: g, hartjes: hartjes, achteraf: achteraf, wissel: wissel, magAchteraf: magAchteraf, smaak: o.smaak || {}, melding: melding };
   }
 
+  // Foto's bij een activiteit (besluit gebruiker 2026-12-29): groot = 1 of 2 foto's over de volle breedte (Te doen in
+  // Route, waar je kiest), anders een kleine vierkante naast de naam. Tik = de pop-up met beide foto's en de uitleg.
+  // Geen foto's of niet geladen → null: dan blijft het icoon staan.
+  function useActiviteitFotos(x) {
+    var zoek = React.useContext(FotoCtx);
+    return O.activiteitFotos(x).map(zoek).filter(function (f) { return f.image; });
+  }
+  function ActiviteitFoto(p) {
+    if (!p.fotos.length) return null;
+    return h('button', { type: 'button', className: p.groot ? 'nv-actfoto nv-actfoto--' + p.fotos.length : 'nv-actduim', 'aria-haspopup': 'dialog',
+      'aria-label': 'Foto’s en meer over ' + p.x.naam, onClick: p.onOpen },
+      (p.groot ? p.fotos : p.fotos.slice(0, 1)).map(function (f, k) { return h('span', { key: k }, h('img', { src: f.image, alt: '', loading: 'lazy' })); }));
+  }
+
   // Eén activiteit met (als er gezinsdata is) je eigen knop in de vorm van jouw groep en wie er een gaf,
   // elk met het teken van zijn groep (O.hartVorm). De plek staat al erboven (plek-paneel of groep in Doen).
   function ActiviteitRij(p) {
@@ -1489,12 +1506,15 @@
         h('span', { 'aria-hidden': true }, O.hartVorm(v.groep)), ' ' + v.naam);
     })) : null;
     var io = React.useState(false), infoOpen = io[0], setInfoOpen = io[1];
+    var fotos = useActiviteitFotos(x), info = O.infoVan(x, g.groep), soort = !fotos.length ? '' : p.groot ? ' nv-act--groot' : ' nv-act--duim';
+    var fotoEl = h(ActiviteitFoto, { x: x, fotos: fotos, groot: p.groot, onOpen: function () { setInfoOpen(true); } });
+    var venster = info && infoOpen ? h(InfoVenster, { x: x, info: info, knop: O.isIdee(x) ? knop : null, gevers: gevers, onSluit: function () { setInfoOpen(false); } }) : null;
     // Idee (voorstel): compact, zonder prijs en label (besluit gebruiker 2026-10-04); knoppen rechts, gevers onder de uitleg.
     // Een beoogde dag (datum/wanneer) blijft zichtbaar als die er is; anders niets (geen "?"). Meer info (tekst, feiten,
-    // website, foto) zit achter de (i)-knop, alleen als er iets te tonen is (besluit gebruiker 2026-10-05).
+    // website) zit achter de (i)-knop en de foto, alleen als er iets te tonen is (besluit gebruiker 2026-10-05).
     if (O.isIdee(x)) {
-      var wanneer = O.activiteitWanneer(x), info = O.infoVan(x, g.groep);
-      return h('div', { className: 'nv-idee' },
+      var wanneer = O.activiteitWanneer(x);
+      return h('div', { className: 'nv-idee' + soort }, fotoEl,
         h('span', { className: 'rg-act__icon' }, h(G.Icon, { name: x.icoon || 'sun', size: 18 })),
         h('div', { className: 'nv-idee__main' },
           h('p', { className: 'rg-act__name' }, x.naam),
@@ -1504,15 +1524,15 @@
           info ? h('button', { type: 'button', className: 'nv-info', 'aria-haspopup': 'dialog', 'aria-label': 'Meer over ' + x.naam,
             onClick: function () { setInfoOpen(true); } }, h(InfoIcoon)) : null,
           knop),
-        info && infoOpen ? h(InfoVenster, { x: x, info: info, knop: knop, gevers: gevers, onSluit: function () { setInfoOpen(false); } }) : null);
+        venster);
     }
-    return h('div', { className: 'nv-activiteit' },
+    return h('div', { className: 'nv-activiteit' + soort }, fotoEl, h('div', { className: 'nv-activiteit__inhoud' },
       h(G.ActivityRow, { name: x.naam, when: O.activiteitWanneer(x),
         price: x.prijs != null ? Number(x.prijs) : '€ ?',
         note: x.notitie || undefined, status: x.status || undefined, statusLabel: O.statusLabel(x), icon: x.icoon || undefined }),
       h(Contact, { ophaalpunt: x.ophaalpunt, telefoon: x.telefoon, email: x.email, via: x.geboekt_via, boekingscode: x.boekingscode, link: x.link, naam: x.naam }),
       hart.magAchteraf && hart.magAchteraf(x) ? h(Achteraf, { x: x, hart: hart, vooraf: ht.gevers, ikVooraf: ht.ikOok }) :
-      g.werkt ? h('div', { className: 'nv-gezin' }, knop, gevers) : null);
+      g.werkt ? h('div', { className: 'nv-gezin' }, knop, gevers) : null), venster);
   }
   // Achteraf (besluit gebruiker 2026-10-06): hetzelfde hartje of dezelfde ster, maar vanaf de dag zelf (O.magAchteraf)
   // betekent het "was leuk" in plaats van "lijkt me leuk". De kleur van je eigen knop toont hoe jij stemde (tiener en
@@ -1555,9 +1575,9 @@
       h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 11v6M12 7.5h.01' }));
   }
   // Pop-up met meer info bij een idee: onderblad op de telefoon, venster op een groot scherm. Sluiten met ×, Esc of
-  // een tik naast het blad; de focus gaat terug naar de (i)-knop. Onderaan het hartje, want na het lezen weet je het.
+  // een tik naast het blad; de focus gaat terug naar de knop waar je op tikte. Onderaan het hartje, want na het lezen weet je het.
   function InfoVenster(p) {
-    var ref = React.useRef(null), x = p.x, info = p.info, f = React.useContext(FotoCtx)(x.foto_id), titelId = 'info-' + x.id;
+    var ref = React.useRef(null), x = p.x, info = p.info, fotos = useActiviteitFotos(x), titelId = 'info-' + x.id;
     // Sluiten = het venster uit de boom halen (dat haalt het ook uit de bovenste laag). Niet wachten op het
     // close-event: dat komt niet altijd (bijv. in een tabblad op de achtergrond). Esc gaat via cancel.
     React.useEffect(function () {
@@ -1575,7 +1595,10 @@
         h('h2', { id: titelId }, x.naam),
         h('button', { type: 'button', className: 'nv-infovenster__sluit', 'aria-label': 'Sluiten', onClick: sluit }, '×')),
       h('div', { className: 'nv-infovenster__inhoud' },
-        f.image ? h('div', { className: 'nv-infoblok__foto' }, h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit })) : null,
+        // Twee foto's: zijwaarts vegen; de tweede steekt een stukje uit, zodat je ziet dat er meer is.
+        fotos.length ? h('div', fotos.length > 1 ? { className: 'nv-infofotos', tabIndex: 0, role: 'group', 'aria-label': 'Foto’s van ' + x.naam } : null, fotos.map(function (f, k) {
+          return h('div', { key: k, className: 'nv-infoblok__foto' }, h('img', { src: f.image, alt: '' }), f.credit && h(G.PhotoCredit, { by: f.credit }));
+        })) : null,
         info.alineas.map(function (t, i) { return h('p', { key: i }, t); }),
         info.feiten.length ? h('dl', { className: 'nv-infoblok__feiten' }, info.feiten.map(function (r) {
           return h(React.Fragment, { key: r[0] }, h('dt', null, r[0]), h('dd', null, r[1]));

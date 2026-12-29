@@ -356,7 +356,7 @@ in git**.
   Noodnummers; `…0028`: `stops.lat`/`lon`/`klimaat`, zie Weer per plek; `…0029`:
   `stops.profiel` en `stops.leent_zich_voor`, zie Waar leent de reis zich voor; `…0030`: stemming `later`, zie `docs/schermen.md`; `…0031`:
   `reis.dagverhalen`, `activiteiten.dagverhaal_id`, `reizen.highlights`, `stops.kort`, zie Dagverhalen; `…0032`: kaarten,
-  dagplannen en `reis.instellingen`, zie Kaarten en dagplannen).
+  dagplannen en `reis.instellingen`, zie Kaarten en dagplannen; `…0033`: `activiteiten.foto2_id`, tweede foto, zie `docs/schermen.md`).
   Hartjes, Onderweg, Bewerken onderweg en Noodnummers staan in
   `docs/schermen.md`.
 

@@ -289,6 +289,26 @@ body:has(.nv-menu) { padding-bottom: calc(var(--menu-h) + 26px); }
 .nv-infovenster__inhoud a { color: var(--lagoon); font-weight: 600; }
 .nv-infoblok__foto { position: relative; margin: 0 0 var(--space-3); border-radius: var(--radius-sm); overflow: hidden; aspect-ratio: 16 / 9; background: var(--sand); }
 .nv-infoblok__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Twee foto's in de pop-up: zijwaarts vegen. */
+.nv-infofotos { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.nv-infofotos::-webkit-scrollbar { display: none; }
+.nv-infofotos:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.nv-infofotos > .nv-infoblok__foto { flex: 0 0 90%; scroll-snap-align: center; }
+/* Foto's bij een activiteit (2026-12-29): groot in Route, klein in de andere lijsten. Met kleine foto vervalt het icoon. */
+.nv-actfoto { display: grid; gap: 6px; flex: 0 0 100%; width: 100%; height: clamp(170px, 48vw, 260px); padding: 0; border: 0; background: none; cursor: pointer; }
+.nv-actfoto--2 { grid-template-columns: 1.7fr 1fr; }
+.nv-actfoto > span, .nv-actduim { min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-md); background: var(--sand); }
+.nv-actfoto img, .nv-actduim img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nv-actduim { flex: none; width: 76px; height: 76px; padding: 0; border: 0; cursor: pointer; }
+.nv-actfoto:focus-visible, .nv-actduim:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.nv-idee.nv-act--groot { flex-wrap: wrap; padding: var(--space-4) 0; }
+.nv-activiteit.nv-act--groot { padding-top: var(--space-4); }
+.nv-act--duim { display: flex; align-items: flex-start; gap: var(--space-3); }
+.nv-act--duim > :not(.nv-actduim):not(.nv-idee__knoppen):not(dialog) { flex: 1; min-width: 0; }
+.nv-act--duim > .rg-act__icon, .nv-act--duim .rg-act .rg-act__icon { display: none; }
+.nv-activiteit.nv-act--duim { padding-top: var(--space-3); }
+.nv-activiteit.nv-act--duim .rg-act { padding-top: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .nv-actfoto { height: 190px; } }
 .nv-infoblok__feiten { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); margin: var(--space-2) 0 var(--space-3); font-size: 14px; }
 .nv-infoblok__feiten dt { color: var(--ink-muted); font-weight: 600; }
 .nv-infoblok__feiten dd { margin: 0; }
@@ -542,6 +562,7 @@ button.nv-onderweg__rij:hover .nv-onderweg__route, button.nv-onderweg__rij:focus
 .nv-gever > span { color: var(--terracotta); font-size: 15px; }
 .nv-activiteit .rg-act { border-bottom: 0; }
 .nv-activiteit .nv-contact { margin: calc(-1 * var(--space-2)) 0 var(--space-3) calc(36px + var(--space-3)); }
+.nv-activiteit.nv-act--duim .nv-contact, .nv-activiteit.nv-act--duim .nv-gezin { margin-left: 0; }
 /* Hartjes achteraf (2026-10-06): hetzelfde hartje ("was leuk"), "Leek leuk: …" klein eronder. */
 .nv-achteraf__regels { display: grid; gap: 2px; min-width: 0; }
 .nv-achteraf__regel { margin: 0; font-size: 13px; color: var(--ink-muted); }

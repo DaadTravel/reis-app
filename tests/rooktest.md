@@ -112,6 +112,9 @@ Toestel(len): ____________  Versie (CACHE in `sw.js`): ____________
       uit; de namen van de gevers eronder; Doen filtert Alles / ★ / ♥. Na de
       dag (of bij een afgeronde reis) betekent hetzelfde hartje "was leuk"
       (groen; beide = goud). (i)-knop opent het info-venster; × en Esc sluiten.
+- [ ] **Foto's bij activiteiten** — Route: 1 of 2 grote foto's boven een
+      activiteit; Doen, Dag voor dag en Vandaag: een kleine foto naast de naam.
+      Tik = pop-up met beide foto's (vegen) en credit. Zonder foto: het icoon.
 - [ ] **Vergelijken en smaak** (alleen ouder) — onderaan het startscherm
       "Onze smaak" en de vergelijkingstabel, ingeklapt; een tiener ziet ze niet.
 - [ ] **Wijzigen vóór de reis** (ouder, reis die nog komt) — "Wijzig" bij

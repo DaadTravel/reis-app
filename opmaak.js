@@ -848,6 +848,10 @@
 
   // Alleen http(s)-links uit de database worden een link (geen javascript: e.d.).
   function veiligeLink(url) { return /^https?:\/\//i.test(url || '') ? url : undefined; }
+  // Foto's van een activiteit: de eerste (foto_id) en de tweede (foto2_id, migratie …0033), zonder gaten of dubbele.
+  function activiteitFotos(a) {
+    return [a.foto_id, a.foto2_id].filter(function (id, k, l) { return id && l.indexOf(id) === k; });
+  }
   // Extra info bij een idee (de (i)-knop, besluit gebruiker 2026-10-05): tieners alleen de tekst, ouders ook duur,
   // kosten, let op en de link. Niets te tonen → null (dan geen knop). Een foto telt voor iedereen.
   function infoVan(a, groep) {
@@ -861,7 +865,7 @@
     var start = vol(a.ophaalpunt) || undefined;
     var uit = { alineas: alineas, feiten: feiten, link: link };
     if (start) uit.startpunt = start;
-    return alineas.length || feiten.length || link || start || a.foto_id ? uit : null;
+    return alineas.length || feiten.length || link || start || activiteitFotos(a).length ? uit : null;
   }
   // Licentielink bij een fotocredit; geen herkenbare CC-licentie → geen link.
   function licentieUrl(lic) {
@@ -1157,7 +1161,7 @@
     nachtenTekst: nachtenTekst, reistijd: reistijd, vervoerOpties: vervoerOpties, reistijdBereik: reistijdBereik, optieTekst: optieTekst, optiesKop: optiesKop, tekstOf: tekstOf, hartjesVan: hartjesVan, hartjesTekst: hartjesTekst, hartVorm: hartVorm, telVormen: telVormen, isIdee: isIdee, sorteerTeDoen: sorteerTeDoen, opVerlanglijst: opVerlanglijst, slaapStand: slaapStand, slaapStandTekst: slaapStandTekst, splitsMoment: splitsMoment, magAchteraf: magAchteraf, naReis: naReis, smaakprofiel: smaakprofiel, smaakScore: smaakScore, pastBijOns: pastBijOns, aankomstPlekken: aankomstPlekken, vergelijk: vergelijk, datumIn: datumIn, plusDagen: plusDagen, actieveReis: actieveReis, dagOverzicht: dagOverzicht,
     openVanGisteren: openVanGisteren, volgTijd: volgTijd, WIJZIGBAAR: WIJZIGBAAR, valideerWijziging: valideerWijziging, bewerkFase: bewerkFase, wijzigVelden: wijzigVelden, wijzigWachtrijLees: wijzigWachtrijLees, pasWijzigingenToe: pasWijzigingenToe,
     verblijfKenmerken: verblijfKenmerken, wachtrijLees: wachtrijLees, verslagDagen: verslagDagen, verslagVan: verslagVan, verslagExport: verslagExport, VERVOERNAAM: VERVOERNAAM, vliegt: vliegt, eersteEtappe: eersteEtappe, etappeKop: etappeKop, beoordelingTekst: beoordelingTekst, kortNaam: kortNaam,
-    openOpVandaag: openOpVandaag, vandaagAdres: vandaagAdres, noodnummers: noodnummers, weerOpslagLees: weerOpslagLees, weerIcoonSoort: weerIcoonSoort, klimaatPeriode: klimaatPeriode, datumsVan: datumsVan, weerSoort: weerSoort, leesVerwachting: leesVerwachting, verwachtingMogelijk: verwachtingMogelijk, weerVoorDag: weerVoorDag, weerTekst: weerTekst, licentieUrl: licentieUrl, fotoCredit: fotoCredit, veiligeLink: veiligeLink, infoVan: infoVan,
+    activiteitFotos: activiteitFotos, openOpVandaag: openOpVandaag, vandaagAdres: vandaagAdres, noodnummers: noodnummers, weerOpslagLees: weerOpslagLees, weerIcoonSoort: weerIcoonSoort, klimaatPeriode: klimaatPeriode, datumsVan: datumsVan, weerSoort: weerSoort, leesVerwachting: leesVerwachting, verwachtingMogelijk: verwachtingMogelijk, weerVoorDag: weerVoorDag, weerTekst: weerTekst, licentieUrl: licentieUrl, fotoCredit: fotoCredit, veiligeLink: veiligeLink, infoVan: infoVan,
     budgetRegel: budgetRegel, tijd: tijd, ritTijden: ritTijden, tijdvak: tijdvak, activiteitWanneer: activiteitWanneer,
     verblijfPeriode: verblijfPeriode, telLink: telLink, statusLabel: statusLabel, inSlapen: inSlapen,
     periodeKort: periodeKort, routeKm: routeKm, reisFeiten: reisFeiten,

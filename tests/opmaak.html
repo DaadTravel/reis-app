@@ -742,6 +742,9 @@
   test('infoVan: alleen een link → ouder krijgt info', { alineas: [], feiten: [], link: 'https://a.nl/' }, function () {
     return O.infoVan({ link: 'https://a.nl/' }, undefined);
   });
+  test('activiteitFotos: 0, 1 of 2 foto\'s, zonder gaten of dubbele', [[], ['f1'], ['f1', 'f2'], ['f2'], ['f1']], function () {
+    return [{}, { foto_id: 'f1' }, { foto_id: 'f1', foto2_id: 'f2' }, { foto_id: null, foto2_id: 'f2' }, { foto_id: 'f1', foto2_id: 'f1' }].map(O.activiteitFotos);
+  });
   test('infoVan: alleen een foto telt voor iedereen', { alineas: [], feiten: [], link: undefined }, function () {
     return O.infoVan({ foto_id: 'f1' }, 'tiener');
   });

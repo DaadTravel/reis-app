@@ -315,8 +315,12 @@ Alles in `kaart.js`; rekenwerk met tests in `opmaak.js` (`O.dagSchema`,
   `info_duur`, `info_kosten`, `info_let_op` en de link (`activiteiten.link`,
   "Meer informatie"), en onderaan het hartje met de gevers. **Tieners zien
   foto, tekst en het startpunt** (ophaalpunt, sinds 2026-12-08); is er voor jou niets, dan geen knop. De naam van
-  een idee is geen link meer. Foto (`activiteiten.foto_id`) later en alleen
-  voor ideeën met hartjes, via de foto-regels in `docs/reisinhoud.md`. Sluiten met ×, Esc
+  een idee is geen link meer. **Foto's in beeld**
+  (besluit gebruiker 2026-12-29): 1 of 2 per activiteit (`foto_id`,
+  `foto2_id`; `O.activiteitFotos`), ook als hij geboekt is. Te doen in Route
+  = groot (`groot: true`), Doen, Dag voor dag, kaart en Vandaag = kleine foto in
+  plaats van het icoon; tik = de pop-up met beide foto's en credit. Geen foto:
+  het icoon. Foto-regels in `docs/reisinhoud.md`. Sluiten met ×, Esc
   of naast het blad: het venster gaat uit de boom (niet wachten op het
   close-event, dat komt niet in een achtergrondtab). Infoteksten: kort,
   leesbaar voor tieners; bedragen zijn schattingen met ±, en wat onzeker is
